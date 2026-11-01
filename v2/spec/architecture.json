@@ -924,6 +924,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1002,6 +1003,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1080,6 +1082,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1158,6 +1161,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1236,6 +1240,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1314,6 +1319,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1392,6 +1398,7 @@
     "ext"
    ],
    "roues": 6,
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
    "segs": [
     [
      "z",
@@ -1964,6 +1971,7 @@
     "con"
    ],
    "roues": 4,
+   "reglage": "lunette#z0 au-dessus de geo_jupiter#m1p : sens inverse de geo_jupiter#z0, réglé à l'entrée du bloc de Laplace",
    "segs": [
     [
      "z",
@@ -3055,7 +3063,7 @@
   "rows": [
    [
     "trains, différentiels et pas à pas de trains.json",
-    196
+    198
    ],
    [
     "couronnes des 4 moyeux (96 dents)",
@@ -3222,11 +3230,11 @@
     2
    ]
   ],
-  "total": 511
+  "total": 513
  },
  "masse": {
   "parts_g": {
-   "roues des trains (trains.json, sans les options)": 1659,
+   "roues des trains (trains.json, sans les options)": 1668,
    "roues des différentiels": 458,
    "roues de renvoi et roues internes (architecture)": 1498,
    "platines intérieures (laiton, ajourées 50 %)": 5184,
@@ -3262,7 +3270,7 @@
    "renvoi": "geo_mercury",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_mercury",
@@ -3274,7 +3282,7 @@
    "renvoi": "geo_venus",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_venus",
@@ -3286,7 +3294,7 @@
    "renvoi": "geo_mars",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_mars",
@@ -3298,7 +3306,7 @@
    "renvoi": "geo_jupiter",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_jupiter",
@@ -3310,7 +3318,7 @@
    "renvoi": "geo_saturn",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_saturn",
@@ -3322,7 +3330,7 @@
    "renvoi": "geo_uranus",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_uranus",
@@ -3334,7 +3342,7 @@
    "renvoi": "geo_neptune",
    "chaine": "con → con → ext",
    "sens_fixe": "−",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille"
   },
   {
    "renvoi": "orr_neptune",
@@ -3412,7 +3420,7 @@
    "renvoi": "lunette",
    "chaine": "con → con",
    "sens_fixe": "+",
-   "reglage": "côté d'engrènement d'une conique"
+   "reglage": "lunette#z0 au-dessus de geo_jupiter#m1p : sens inverse de geo_jupiter#z0, réglé à l'entrée du bloc de Laplace"
   },
   {
    "renvoi": "manivelle",
@@ -10479,7 +10487,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     329.0
    ],
    "links": [
@@ -10560,7 +10568,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     317.0
    ],
    "links": [
@@ -10641,7 +10649,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     323.0
    ],
    "links": [
@@ -10722,7 +10730,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     311.0
    ],
    "links": [
@@ -10803,7 +10811,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     305.0
    ],
    "links": [
@@ -10884,7 +10892,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     293.0
    ],
    "links": [
@@ -10965,7 +10973,7 @@
    ],
    "r": 2.0,
    "z": [
-    258.5,
+    251.0,
     299.0
    ],
    "links": [

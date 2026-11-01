@@ -6,7 +6,7 @@
 
 - **Une seule entrée** : l’arbre-jour J, 1 tour par jour solaire moyen. Le calendrier grégorien compte des jours ; il n’est exact que si la machine compte des jours, car 146 097 = 3³·7·773, et 773 est premier et dépasse 220 dents.
 - **La roue de l’année Y** (longitude moyenne de la Terre, repère fixe J2000) est menée par J en 3 couples. De Y partent : Mercure, Vénus, Mars, Jupiter, Saturne, Uranus, Neptune, périgée ϖ, nœuds Ω, Saros, comme les trains de b1 dans la machine antique. De J partent directement : Lune L, Ganymède, ν, Callisto. L’anneau du zodiaque (précession) part de Neptune.
-- **16 trains approchés**, choisis par recherche exhaustive : 38 couples. Il faut aussi 18 couples de rapport exact (semaine, calendrier, renvois, Exeligmos…), 2 pignons fous pour le sens et 10 différentiels. Toutes les dentures sont dans [10, 220] ; la machine de base n’a aucune exception. La variante « Saros à 223 dents » en serait une, en hommage à b1.
+- **16 trains approchés**, choisis par recherche exhaustive : 38 couples. Il faut aussi 19 couples de rapport exact (semaine, calendrier, renvois, Exeligmos…), 2 pignons fous pour le sens et 10 différentiels. Toutes les dentures sont dans [10, 220] ; la machine de base n’a aucune exception. La variante « Saros à 223 dents » en serait une, en hommage à b1.
 - **Tout le reste est exact par construction** :
   - les différentiels : évection 2λ☉ − ϖ, temps sidéral, équation du temps, Laplace ;
   - les roues de rapport entier : semaine, calendrier, Exeligmos, épicyclet de Mars ;
@@ -31,6 +31,11 @@
 | Lune, argument de latitude F = L − Ω | < 2°/siècle | +2,4·10⁻³ | ×821 |
 | Lune, anomalie M′ = L − ϖ | < 2°/siècle | −5,5·10⁻³ | ×360 |
 | Précession (période) | à 0,5 % près | écart de 5,7·10⁻⁵ % | ×8,8·10³ |
+
+> **Changements du 2026-10-07** (intégration des tours de Kepler, `study/kepler.md`) :
+> - **Une seule référence de longitude moyenne**, décidée par le propriétaire du projet : `tools/ephem.py` prend désormais pour L₀ et n le même ajustement DE441 2000–2100 que les cibles des trains (`constants.json`, `horizons_DE441_fit_2000_2100`). Le contrôle « machine contre éphémérides » ne mesure plus que les erreurs de denture et de mécanisme, et non un désaccord entre deux tables. Aucune denture ni aucune cible de ce document n’a changé pour autant.
+> - **Épicyclet de Mars** (`mars_epicyclet`) : le couple 60:20 (phys −1) devient le couple réverté 48:16 · 32:32 sur l’arbre fixe B_E de la tour, rapport 3 inchangé, sortie coaxiale à L et **phys +1** : l’épicyclet est un angle absolu, 3L − 2ϖ, qui doit tourner dans le sens de L. Un couple exact de plus (19 au lieu de 18), deux roues de plus au total estimé.
+> - **Sens des sorties géocentriques** : `<p>_geo` est inchangé (phys +1). L’erreur était dans l’architecture, dont le renvoi conique `geo_<p>` gardait le sens au lieu de l’inverser ; elle est corrigée côté carrousel (`study/architecture.md` § 8).
 
 ---
 
@@ -81,7 +86,7 @@ rapports entiers (exacts) :
   anneau des dates → programme 4 ans (15:60)
   programme 4 ans → programme 100 ans (12:60 · 12:60)
   programme 100 ans → programme 400 ans (15:60)
-  Mars → épicyclet de Mars (60:20)
+  Mars → épicyclet de Mars (48:16 · 32:32)
   Saros → Exeligmos (20:60)
 différentiels (exacts) : évection 2Y − ϖ · X = Y + p · S = J + Y · TSMG = J + X · λ + p · EdT = X − α
                          équation annuelle · anneau des dates · Europe = 2Ga + ν · Io = 2Eu + ν
@@ -176,7 +181,7 @@ Pour les planètes lentes, l’écart de période paraît grand en jours, mais i
 | Bras planète d’un module vectoriel | 1:1 | renvoi depuis l’unité de Kepler | vecteur Soleil→planète à l’échelle s |
 | Bras Terre des 7 modules | 1:1 (×7) | un arbre « φ_C Terre + 180° » et 7 roues égales | vecteur Terre→Soleil |
 | Bras 2 d’un module (chaîne le long du bras 1) | 1:1 | roue sur tube, pignon fou, roue égale | conserve l’angle absolu |
-| Épicyclet de Mars | 3 | 60:20 | angle 3L − 2ϖ (ϖ figé dans la caisse) |
+| Épicyclet de Mars | 3 | 48:16 · 32:32 | angle 3L − 2ϖ (ϖ figé dans la caisse) |
 | Bras (a − b)/2 de Mercure | −1 | inverseur conique coaxial 40:40 | ellipse exacte à deux bras |
 | Tubes de l’orrery (8) | 1:1 | renvoi d’angle conique ou roue de champ vers le couvercle | longitudes héliocentriques vraies |
 | Aiguilles géocentriques (7 + Soleil) | 1:1 | suiveur du module, renvoi coaxial vers la face avant | longitudes géocentriques |
@@ -422,12 +427,12 @@ Un différentiel conique donne ½(s₁ + s₂) sur son porte-satellite. Un gain 
 | Poste | Nombre |
 |---|---|
 | Couples des trains approchés | 38 (76 roues) |
-| Couples de rapport exact modélisés (semaine, calendrier, renvois, Exeligmos…) | 18 (36 roues) |
+| Couples de rapport exact modélisés (semaine, calendrier, renvois, Exeligmos…) | 19 (38 roues) |
 | Pignons fous de sens | 2 |
 | Différentiels coniques, avec leurs couples de gain | 10 (78 roues) |
 | Croix de Malte et leurs plateaux à goupille | 2 (4 pièces) |
 | Renvois 1:1 non modélisés comme arbres : modules, aiguilles, cascade lunaire, cadran jovien (estimation) | ~87 roues |
-| **Total estimé des roues dentées** | **~283** |
+| **Total estimé des roues dentées** | **~285** |
 
 **Arbres partagés.** Chaque arbre source porte les premières roues menantes de plusieurs trains. Deux roues menantes de même denture et de même module peuvent n’en faire qu’une, qui engrène avec plusieurs roues disposées autour d’elle, comme b1 dans la machine antique :
 

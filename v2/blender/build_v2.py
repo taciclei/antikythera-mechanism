@@ -100,6 +100,11 @@ def main():
     import faces
     fobs = faces.build_faces(arch, colls, mats)
     log(f"faces : {len(fobs)} objets, {time.time() - t0:.1f} s")
+    if kep is not None:
+        laws = kepler_build.link_output_chains(kep["spec"], kep["api"], krep, sindex=index)
+        log("Kepler : chaînes menées par les tours : " + ", ".join(
+            f"{k} ({len(v['objects'])} obj., écart à l'éphéméride ≤ {v['max_abs_dev_deg_2026']:.3f}°)"
+            for k, v in laws.items()))
     anim = None
     if "--no-anim" not in opts:
         import animate

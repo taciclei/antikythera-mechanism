@@ -166,6 +166,50 @@ class TestPlanets(unittest.TestCase):
                 self.assertLess(err.max(), LIMITS_DEG[p])
                 self.assertLess(err_h.max(), LIMITS_DEG[p])
 
+    def test_mean_longitude_common_with_trains(self):
+        """Une seule référence de longitude moyenne : L₀ et n d'ephem.py = ajustement DE441 2000-2100 de
+        research/constants.json (n = mean_motion, base des trains ; L₀ du même ajustement) ; chaque arbre de
+        spec/trains.json (Y, <p>_L) réalise n à son allocation de denture près (design.alloc_deg_cy)."""
+        from fractions import Fraction
+        with open(os.path.join(V2, 'research', 'constants.json')) as fh:
+            cst = json.load(fh)['planets']
+        with open(os.path.join(V2, 'spec', 'trains.json')) as fh:
+            shafts = {s['id']: s for s in json.load(fh)['shafts']}
+        for p in ['earth'] + E.PLANETS:
+            with self.subTest(planet=p):
+                fit = cst[p]['horizons_DE441_fit_2000_2100']
+                fit = fit['barycentric'] or fit['heliocentric']
+                n = cst[p]['mean_motion']['deg_per_century_sidereal']
+                self.assertAlmostEqual(E._MEAN_L[p][1], n, delta=1e-6)
+                self.assertAlmostEqual(fit['L_rate_deg_per_cy'], n, delta=1e-6)
+                self.assertAlmostEqual(wrap_deg(E._MEAN_L[p][0] - fit['L_at_J2000_deg']), 0.0, delta=1e-7)
+                self.assertAlmostEqual(math.degrees(E.mean_longitude(p, 36525.0) - E.mean_longitude(p, 0.0)), n,
+                                       delta=1e-6)
+                sh = shafts['Y' if p == 'earth' else p + '_L']
+                n_train = float(Fraction(sh['rate_turns_per_day']))*360.0*36525.0
+                self.assertLessEqual(abs(n_train - n), sh['design']['alloc_deg_cy'] + 1e-12)
+
+    def test_mean_longitude_closer_to_de441_than_table1(self):
+        """Les longitudes moyennes DE441 rapprochent de Horizons les longitudes héliocentriques, surtout pour
+        Jupiter, Saturne, Uranus (gain ≥ 15 %) : le taux de la table 1 (ajusté sur 1800-2050) dérive sur
+        2000-2100. Aucune planète ne se dégrade de plus de 0,002°."""
+        for p in E.PLANETS:
+            with self.subTest(planet=p):
+                j, x, y, z = horizons_xyz(p)
+                ref = np.degrees(np.arctan2(y, x))
+                new = np.abs(wrap_deg(np.degrees(E.values('helio_' + p, j)) - ref)).max()
+                el, rt = E._JPL_T1[p]
+                saved = E._MEAN_L[p]
+                try:
+                    E._MEAN_L[p] = (el[3], rt[3])                       # longitude moyenne de la table 1
+                    old = np.abs(wrap_deg(np.degrees(E.values('helio_' + p, j)) - ref)).max()
+                finally:
+                    E._MEAN_L[p] = saved
+                REPORT['helio_' + p + ' (L table 1)'] = old
+                self.assertLess(new, old + 0.002)
+                if p in ('jupiter', 'saturn', 'uranus'):
+                    self.assertLess(new, 0.85*old)
+
     def test_lunette(self):
         j = np.linspace(0, 36525, 50)
         np.testing.assert_allclose(E.values('lunette', j), E.values('lambda_geo_jupiter', j) + np.pi/2)

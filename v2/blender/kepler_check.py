@@ -20,6 +20,7 @@ import time
 
 import numpy as np
 
+import animate  # noqa: E402  (canal des pièces menées)
 import check_lib as CL
 
 GOLD = (math.sqrt(5.0) - 1.0) / 2.0
@@ -79,8 +80,10 @@ def readback(kobs, ctx, clock, tol_mm, tol_rad):
             M = CL.world_matrix(o, dg)
             th = math.atan2(M[1, 0], M[0, 0])
             xe, ye, te = api.pose(part, api.state_from_jours(part['tower'], j))
-            if lead is not None:
-                te, xe, ye = float(o['follow_ratio']) * te + float(o['follow_offset']), M[0, 3], M[1, 3]
+            if lead is not None:                   # pièce menée : son canal (drive_channel), signe compris
+                tgt, sign, idx = animate.drive_channel(o, create=False)
+                te, xe, ye = sign * (float(o['follow_ratio']) * te + float(o['follow_offset'])), M[0, 3], M[1, 3]
+                th = tgt.evaluated_get(dg).rotation_euler[idx] if tgt is not None else te + math.pi
             e_mm, e_rad = math.hypot(M[0, 3] - xe, M[1, 3] - ye), abs(CL.wrap(th - te))
             if e_mm > worst['err_mm']:
                 worst.update(err_mm=e_mm, object_mm=o.name, jours_mm=j)

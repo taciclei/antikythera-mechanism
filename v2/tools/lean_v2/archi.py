@@ -3,6 +3,7 @@
 - `place_*` : chaque train placé roue par roue (bus, reprise, couples dans l'ordre réel, pignons fous) a le même
   rapport que trains.json et le bon sens physique ;
 - `reprise_*`, `bus_ratio`, `moon_input_*`, `precession_ratio`, `module_*` : identités de la CONTRACT.md § 6 ;
+- `sens_geo_*` : sens signé des renvois geo_<p> (onglets, montage en U, couple final), de la tour à l'aiguille ;
 - `entraxe_*` : chaque couple engrené est à l'entraxe m (z₁ + z₂)/2, à TOL près.
 """
 import re
@@ -67,6 +68,35 @@ def sens_entry(ctx, prefix):
     return a, b, (1 if e["sens_fixe"] == "+" else -1)
 
 
+def geo_sense(ctx, L, by_id, rv):
+    """Sens signé d'un renvoi geo_<p> (architecture.json « chaine » et « reglage ») : de l'arbre z0, calé sur la
+    collerette de la tour (sens de trains.json <p>_geo), à l'aiguille tube_<p> du cadran avant."""
+    rid, p = rv["id"], rv["id"][len("geo_"):]
+    chain, reg = rv["chaine"], rv.get("reglage") or ""
+    row = next((s for s in ctx.A["sens"] if s["renvoi"] == rid), None)
+    if not ctx.expect(row is not None and row["chaine"] == " → ".join(chain) and chain[-1:] == ["ext"]
+                      and chain.count("ext") == 1, f"{rid} : chaîne {chain} (con… → ext attendu)"):
+        return
+    u = "montage en U" in reg
+    roue, tube = by_id[f"car_{p}#roue"], by_id[f"tube_{p}"]
+    za, zb = (2 * fr(dec(w["r"])) / F(1, 2) - 2 for w in (roue, tube))   # rayons de tête, module 1/2
+    ctx.expect(za.denominator == 1 and zb.denominator == 1, f"{rid} : dents du couple final")
+    px = int(ctx.S[rv["shaft"]]["phys"])
+    f = []
+    for i, k in enumerate(chain):
+        if k == "con":
+            f.append("(-1)" if u and i == len(chain) - 2 else "(1)")      # conique du carrousel (avant le couple final)
+        else:
+            f.append(f"(-{int(za)} / {int(zb)})")
+    L.theorem(f"sens_{ident(rid)}", f"Renvoi `{rid}` ({' → '.join(chain)}{', conique du carrousel montée en U' if u else ''}) : "
+              f"l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `{rv['shaft']}` "
+              f"(phys {px:+d}) ; onglet {'+1, onglet en U −1' if u else '+1, onglet +1'}, couple extérieur "
+              f"{int(za)}:{int(zb)} −1 : l'aiguille tube_{p} tourne aussi en phys {px:+d} (horaire vu de face, φ = −λ). "
+              f"HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est "
+              f"contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py).",
+              f": ({' * '.join(f)} : ℚ) * ({px}) = {px}", ["norm_num"])
+
+
 def generate(ctx):
     A, items = ctx.A, ctx.A["items"]
     by_id = {it["id"]: it for it in items}
@@ -127,6 +157,9 @@ def generate(ctx):
                   f"phys {px:+d} depuis `{spec['src']}` (phys {ps:+d}).",
                   f":\n    {lhs} =\n    ({px}) * ({ps}) * ({prod(N)} / {prod(D) if len(D) == 1 else '(' + prod(D) + ')'})",
                   ["norm_num"])
+    for rv in A["renvois"]:
+        if rv.get("kind") == "geo" and rv["id"].startswith("geo_"):
+            geo_sense(ctx, L, by_id, rv)
     l_a, l_b, l_sens = sens_entry(ctx, "entrées du bloc Lune")
     for sh in ("moon_L", "moon_node", "moon_perigee"):
         w1, fo, w2 = (by_id[f"lune_entree_{sh}#{s}"] for s in ("w1", "fou", "w2"))

@@ -11,8 +11,8 @@ Un `lake build` réussi signifie :
 
 - chaque théorème est entièrement prouvé : `warningAsError = true`, donc aucun `sorry` ne passe ;
 - aucun théorème n'utilise d'axiome autre que `propext`, `Classical.choice`, `Quot.sound` (pas de `sorryAx`, pas de
-  `native_decide`) : `AnticythereV2/Audit.lean` le vérifie pour chaque déclaration et exige au moins 249 théorèmes
-  documentés (201 générés + 48 écrits à la main, chacun de ces derniers vérifié par son nom) ;
+  `native_decide`) : `AnticythereV2/Audit.lean` le vérifie pour chaque déclaration et exige au moins 256 théorèmes
+  documentés (208 générés + 48 écrits à la main, chacun de ces derniers vérifié par son nom) ;
 - les énoncés sont ceux du générateur : la CI régénère et compare (`git diff --exit-code v2/lean`).
 
 Les preuves générées n'utilisent que `norm_num`, `decide` (`decide +kernel` pour les 400 années du calendrier),
@@ -20,7 +20,7 @@ Les preuves générées n'utilisent que `norm_num`, `decide` (`decide +kernel` p
 forte pour étendre le calendrier à toutes les années) ; tout y est énoncé dans ℚ ou ℕ. `Mechanisms.lean` travaille
 dans ℝ (et ℝ³ pour le joint de Hooke) avec la trigonométrie, les valeurs intermédiaires et les dérivées de Mathlib.
 
-## Ce qui est prouvé (249 théorèmes : 201 générés, 48 écrits à la main)
+## Ce qui est prouvé (256 théorèmes : 208 générés, 48 écrits à la main)
 
 | Module | Contenu | Théorèmes |
 |---|---|---|
@@ -28,7 +28,7 @@ dans ℝ (et ℝ³ pour le joint de Hooke) avec la trigonométrie, les valeurs i
 | `Ratios` | Les 36 candidats `ratio` : sortie = produit des couples × source, produit = rapport exact réduit, vitesse rapportée à J = `rate_vs_J`. Plus 21 `sens_*` : rapport de Willis signé (extérieur −a/b, intérieur ou chaîne +a/b, pignon fou −1) = phys(sortie) · phys(source) · \|rapport\|. | 57 |
 | `Rates` | Les 20 `mean_rate` (unités non linéaires : vitesse moyenne = combinaison exacte des entrées) et les 26 `bound` : \|vitesse − cible\| · 360 · 36525 < borne (dérive en degrés par siècle, énoncé exact du candidat) **et** erreur relative \|vitesse − cible\| ≤ r · \|cible\| (r = majorant à deux chiffres, CONTRACT § 6) ; cibles = décimales exactes de `constants.json`. | 46 |
 | `Identities` | Les 14 `identity` (évection, temps sidéral, équation du temps de moyenne nulle, Laplace Io–Europe–Ganymède, anneau des dates…) et les 2 `decide` : `calendar` (pour **tout** n, les cames C4, C100, C400 lues le 28 février font sauter le 29 février exactement les années communes de 2000 + n ; 400 cas puis périodicité) et `week_400` (146097 = 7 · 20871), avec `skips_400`, `skip_periodic`, `leap_periodic`, `calendar_400`, `week_wheel`. Les prémisses du modèle des cames sont prouvées depuis `Kinematics` : `calendar_gearing` (366 positions de l'anneau, un pas de croix = une position, périodes 1464 / 36600 / 146400 des cames, 400 tours en 146097 jours) et `skip_rate` (303 sauts comptés sur les cames / 146097 jours = vitesse de la croix de saut). | 23 |
-| `Architecture` | Les 13 trains placés roue par roue (`place_*` : bus, reprise, couples dans l'ordre réel, pignons fous → même produit que trains.json et bon sens), 7 reprises 24 → fou → 24 (rapport 1, sens +1), le bus 96/24 · 24/96 = 1, les 3 entrées du bloc Lune 40 → fou → 40, la précession 10/131 · 15/179 = 150/23449, les 2 modules changés (0,55 · 158 / 2 = 43,45 ; 0,7 · 36 / 2 = 12,6) et les entraxes des 44 couples placés. | 71 |
+| `Architecture` | Les 13 trains placés roue par roue (`place_*` : bus, reprise, couples dans l'ordre réel, pignons fous → même produit que trains.json et bon sens), 7 reprises 24 → fou → 24 (rapport 1, sens +1), le bus 96/24 · 24/96 = 1, les 3 entrées du bloc Lune 40 → fou → 40, la précession 10/131 · 15/179 = 150/23449, les 2 modules changés (0,55 · 158 / 2 = 43,45 ; 0,7 · 36 / 2 = 12,6), les entraxes des 44 couples placés et, pour les 7 renvois geo_<p>, le sens signé de la tour à l'aiguille (`sens_geo_*` : onglet +1, onglet du carrousel monté en U −1, couple 64:64 −1 ; le côté du sommet des coniques reste une hypothèse de montage, sa géométrie est contrôlée en Python). | 78 |
 | `Mechanisms` (écrit à la main) | Identités exactes des mécanismes non linéaires : module vectoriel (G − O = s·(planète − Terre), planètes extérieures et intérieures, pivots O et F), ellipse à deux bras contrarotatifs et distance au foyer a(1 − e cos E), équation de Kepler (∃! E, résolveur continu, croissant, dérivable, sans point mort ; boucle coulisse–crémaillère–différentiel), équant bissecté (goupille unique et continue), accouplement d'Oldham, joint de Hooke = réduction à l'équateur. Détail ci-dessous. | 48 |
 | `Audit` | Axiomes standard seulement, chaque théorème écrit à la main vérifié par son nom, nombre minimal de théorèmes (générés + écrits à la main). | — |
 
@@ -48,6 +48,12 @@ dans ℝ (et ℝ³ pour le joint de Hooke) avec la trigonométrie, les valeurs i
   taillées sur la même face, le bus INVERSERAIT le sens. Il faut donc des couronnes sur des faces opposées (un
   pignon dessus, l'autre dessous) : contrainte à respecter par le modèle 3D. Les couples coniques des renvois ne
   sont pas dans `items` avec leurs dents.
+- Renvois geo_<p> (`sens_geo_*`) : Lean compose les signes déclarés dans architecture.json (« chaine », « reglage » :
+  onglet +1, conique du carrousel montée en U −1, couple final 64:64 −1, dents tirées des rayons) et en déduit que
+  l'aiguille tourne comme l'arbre z0 de la tour, c'est-à-dire comme trains.json <p>_geo. Que les coniques soient
+  réellement montées de ce côté du sommet est une **hypothèse** pour Lean ; la géométrie est contrôlée en Python
+  (`scene_model.add_synth`, `check_geo_sources`, et `tools/kepler/arch_sense.py` contre les tours). La lunette
+  (`lunette#z0`, sens réglé à l'entrée du bloc de Laplace) n'a pas de théorème de sens.
 - Entraxes : centres de `architecture.json` (arrondis au µm), tolérance 1,5 µm. Les dents des entrées du bloc Lune
   sont déduites de leurs rayons (r = m z / 2 + m) et recoupées avec `sens`.
 - Les bornes `bound_*` suivent l'énoncé exact des candidats (dérive en °/siècle, borne indépendante des dents) ;
@@ -64,7 +70,7 @@ rien n'est écrit dans `lean/`.
 ```sh
 cd lean && lake exe cache get && cd ..          # une fois : Mathlib compilée pour lean/ (≈ 5 Go)
 python3 v2/tools/make_lean_v2.py                # régénère v2/lean/AnticythereV2*.lean
-cd v2/lean && lake build                        # ≈ 1 min ; « audit : 249 théorèmes documentés (201 générés + 48 écrits à la main …) »
+cd v2/lean && lake build                        # ≈ 1 min ; « audit : 256 théorèmes documentés (208 générés + 48 écrits à la main …) »
 cd ../.. && python3 v2/tools/lean_v2_mutation_test.py   # ≈ 3,5 min
 ```
 

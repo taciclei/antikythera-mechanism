@@ -299,10 +299,10 @@ theorem ratio_orrery_neptune (ω : Shaft → ℚ) (h : Kinematics ω) :
   · linear_combination r_orrery_neptune
   · norm_num
 
-/-- `mars_epicyclet` (Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1)) : ω mars_epicyclet = (60 / 20) · ω mars_L ; rapport exact 3, soit 2342453/536405760 tour par tour de J. -/
+/-- `mars_epicyclet` (Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1 réverté, coaxial à L)) : ω mars_epicyclet = (48·32 / 16·32) · ω mars_L ; rapport exact 3, soit 2342453/536405760 tour par tour de J. -/
 theorem ratio_mars_epicyclet (ω : Shaft → ℚ) (h : Kinematics ω) :
-    ω .mars_epicyclet = (60 / 20) * ω .mars_L ∧ ω .mars_epicyclet = (2342453 / 536405760) * ω .J ∧
-    (60 / 20 : ℚ) = 3 := by
+    ω .mars_epicyclet = (48 * 32 / (16 * 32)) * ω .mars_L ∧ ω .mars_epicyclet = (2342453 / 536405760) * ω .J ∧
+    (48 * 32 / (16 * 32) : ℚ) = 3 := by
   have r_mars_epicyclet : ω .mars_epicyclet = ω .J * (2342453 / 536405760) := determined ω h .mars_epicyclet
   have r_mars_L : ω .mars_L = ω .J * (2342453 / 1609217280) := determined ω h .mars_L
   refine ⟨?_, ?_, ?_⟩
@@ -470,9 +470,9 @@ theorem sens_precession_ring :
     (-10 / 131 : ℚ) * (15 / 179) = (-1) * (1) * (150 / 23449) := by
   norm_num
 
-/-- Sens physique de `mars_epicyclet` : 1 inversion(s) (engrènements extérieurs) depuis `mars_L` (phys +1) donnent phys -1, avec |rapport| = 3. -/
+/-- Sens physique de `mars_epicyclet` : 2 inversion(s) (engrènements extérieurs) depuis `mars_L` (phys +1) donnent phys +1, avec |rapport| = 3. -/
 theorem sens_mars_epicyclet :
-    (-60 / 20 : ℚ) = (-1) * (1) * 3 := by
+    (-48 / 16 : ℚ) * (-32 / 32) = (1) * (1) * 3 := by
   norm_num
 
 /-- Sens physique de `saros` : 2 inversion(s) (engrènements extérieurs) depuis `Y` (phys +1) donnent phys +1, avec |rapport| = 273/4922. -/

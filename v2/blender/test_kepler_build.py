@@ -11,6 +11,7 @@ temporaire (tempfile). Rien n'est écrit dans v2/out ni dans v2/spec.
     à 2e-5 mm (float32) ; roue menée θ = −θ_menante + phase ;
  6. contrôle (check.run_checks) : verdict OK, ≥ 48 états de grille + trajectoire, 0 recouvrement, couple engrené ;
  7. interférence volontaire (spec « sale ») : détectée sur la grille (pas à la première image), verdict ÉCHEC ;
+ 8. vraie API (tools/kepler, spec/kepler.json) chargée après blender/parts.py : une pose par tour ; alésage 0 = plein ;
  --full : build_v2.py et check.py en sous-processus (V2_KEPLER_SPEC, V2_KEPLER_TOOLS, V2_OUT ; check relit les
  chemins enregistrés dans la scène), propre (code 0) et sale (code 1).
 """
@@ -211,7 +212,13 @@ class T4Propre(unittest.TestCase):
         self.assertLessEqual(worst['rad'], 1e-6)
         self.assertLessEqual(worst['world'], 2e-5)
         st = self.rep['animation']
-        self.assertEqual(st['kepler'], 7)                       # 6 pièces mobiles + la roue menée
+        # 6 pièces mobiles + la roue menée + les deux coniques d'onglet calées sur son arbre (m0p~z, m0p couchée)
+        # + le reste de la chaîne héliocentrique (tringle orr_mars#r0, bras de Mars de l'orrery du couvercle)
+        self.assertEqual(st['kepler'], 11)
+        for n in ('orr_mars.m0p', 'orr_mars.m0p~z', 'orr_mars.r0', 'CV_bras_mars'):
+            self.assertEqual(bpy.data.objects[n]['kepler_follow'], 'mars#prise', n)
+        law = self.rep['kepler']['law_followers']['helio_mars']
+        self.assertEqual((law['objects'], law['calibrated_objects']), (['orr_mars.r0'], ['CV_bras_mars']))
         self.assertLess(st['kepler_max_step_rad'], 0.1)
 
     def test_3_check(self):
@@ -276,6 +283,26 @@ class T6SousProcessus(unittest.TestCase):
         code, rep = self.run_chain('sale')
         self.assertEqual(code, 1)
         self.assertGreaterEqual(rep['kepler']['collisions_count'], 3)
+
+
+@unittest.skipUnless(os.path.isfile(KB.DEFAULT_SPEC), 'spec/kepler.json absente')
+class T8VraieApi(unittest.TestCase):
+    """Vraie API (tools/kepler) chargée APRÈS blender/parts.py (déjà importé par kepler_build) : une pose par tour
+    (un homonyme de module de blender/ dans tools/kepler ferait échouer toutes les poses) ; roue pleine (alésage 0)."""
+
+    def test_pose_every_tower_after_blender_parts(self):
+        import parts  # noqa: F401  (blender/parts.py, comme build_v2.py)
+        api = KB.load_api(KB.DEFAULT_TOOLS)
+        spec = KB.load_spec(KB.DEFAULT_SPEC)
+        for tw, t in spec['towers'].items():
+            part = next(p for p in t['parts'] if p['motion']['law'] != 'fixed')
+            x, y, th = api.pose(part, api.state_from_jours(tw, 9496.5))
+            self.assertTrue(all(math.isfinite(v) for v in (x, y, th)), part['id'])
+
+    def test_zero_bore_gear_is_solid(self):
+        part = {'id': 'x#roue', 'gear': {'teeth': 40, 'm': 0.5, 'bore': 0.0}, 'shapes': [], 'links': [],
+                'motion': {'law': 'fixed', 'pivot': [0.0, 0.0]}}
+        self.assertIsNone(KB.gear_bore(part, {}, {}))
 
 
 if __name__ == '__main__':

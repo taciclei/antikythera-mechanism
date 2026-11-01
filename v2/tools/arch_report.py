@@ -172,7 +172,7 @@ def signs():
                 fixed = -fixed
         adj = "con" in ch
         rows.append({"renvoi": r["id"], "chaine": " → ".join(ch), "sens_fixe": "+" if fixed > 0 else "−",
-                     "reglage": "côté d'engrènement d'une conique" if adj else
+                     "reglage": r.get("reglage") or "côté d'engrènement d'une conique" if adj else
                      ("aucun (même sens)" if fixed > 0 else "pignon fou à ajouter")})
     rows.append({"renvoi": "reprises de Y dans les tours", "chaine": "24 → fou → 24 (2 engrènements)", "sens_fixe": "+",
                  "reglage": "aucun : la reprise par pignon fou garde le sens, la planète et la copie de la Terre "

@@ -155,7 +155,7 @@ Comme dans la v1, c'est la géométrie qui commande ici, pas le rapport.
    - le train moyen, à l'étage 4. Un pignon fou sur tenon reprend Y du tube vers l'entrée du train (24 → fou → 24, même sens), et la roue finale revient sur l'axe, comme dans la minuterie d'une horloge ;
    - l'unité de Kepler de la planète et une copie de celle de la Terre, à l'étage 3 ;
    - le module vectoriel, à l'étage 2.
-5. **Vers l'avant**, chaque sortie rejoint la pile de tubes du grand cadran par une tringle et un **carrousel** de neuf arbres, à 40° d'intervalle sur un cercle de 32 mm.
+5. **Vers l'avant**, chaque sortie rejoint la pile de tubes du grand cadran par une tringle et un **carrousel** de neuf arbres, à 40° d'intervalle sur un cercle de 32 mm. Pour les sept planètes, l'arbre du carrousel descend sous le sommet de la tringle (pivot sur P1), si bien que le renvoi conique inverse le sens (§ 8).
 """)
     P.append("## 3. Les trois faces\n\n### 3.1 Face avant : le ciel vu de la Terre\n")
     P.append(table(["Cadran", "Centre (mm)", "Rayon", "Ce qu'il montre"],

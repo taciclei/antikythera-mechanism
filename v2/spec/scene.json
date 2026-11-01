@@ -16,7 +16,7 @@
    "phase": "angle de la dent 0 (sur +X local ; pièce couchée : depuis ẑ × axe vers +Z) à jours = 0 ; couples droits : règle mesh_phase de la v1 (une dent de la menée dans un creux de la menante) ; contacts couronne/pignon couché et coniques d'onglet : même règle au point de contact (scene_model.engage_phase)",
    "rod": "axe = direction p → q ; phys et angle autour de cet axe ; pignons et coniques couchés : axe de leur tringle",
    "crown": "96 dents m 0,4 ; z = la couche (son milieu = axe des pignons couchés) ; face = sens de la denture (+1 vers +Z : pignon au-dessus) ; pitch_z = plan primitif ; pignon couché de 24 centré à 17,2 mm de l'axe",
-   "bevel": "conique d'onglet 24 dents m 0,4 (45°) : c et milieu de z = sommet commun du couple (apex_point) ; apex = côté du sommet le long de l'axe (+1 : sommet côté +axe, corps vers −axe) ; le côté du corps est choisi pour garder le sens (chaîne « con ») ; un arbre de chaque côté du sommet reçoit sa conique (« ~z » côté qui garde le sens, « ~z2 » en face) ; pignon couché : z = la couche, largeur 10 m",
+   "bevel": "conique d'onglet 24 dents m 0,4 (45°) : c et milieu de z = sommet commun du couple (apex_point) ; apex = côté du sommet le long de l'axe (+1 : sommet côté +axe, corps vers −axe) ; le côté du corps est choisi pour garder le sens (chaîne « con »), sauf la conique du carrousel des renvois geo_<p> (corps sous le sommet, montage en U : le renvoi inverse, z0 tourne comme l'aiguille) ; un arbre de chaque côté du sommet reçoit sa conique (« ~z » côté qui garde le sens, « ~z2 » en face) ; pignon couché : z = la couche, largeur 10 m",
    "arrivee": "renvoi de moyeu (lune_Y, j_avant, temps_J, temps_Y) : le pignon couché d'arrivée est du côté de la couronne qui garde le sens de la source (architecture.json, sens) ; s'il passe au-delà du centre, la tringle est prolongée jusqu'à lui et l'arbre de la couronne arrêté 1 mm sous la tringle (meta.renvois_cote_eloigne)",
    "links": "liens des items, plus la sémantique d'arch_geom.linked : pièces d'un même group (tour) et toutes les parties d'un axe de tour pour un lien vers son nom de base ; plus le support coaxial d'une roue enfilée ; arbor_r = rayon de ce support (alésage = arbor_r + 0,05 dans parts.py)",
    "tour": "axe_<p> = arbre L (Ø 4) ; axe_<p>#tubeY et axe_<p>#haut = tube Y (Ø 8, kind tube, taux de Y) qui porte la reprise et la couronne de la tringle de moyeu ; axe_<p>#bas = arbre L prolongé",
@@ -2026,8 +2026,8 @@
    "motion": "ephem:lambda_geo_mercury",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -2239,8 +2239,8 @@
    "motion": "ephem:lambda_geo_venus",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -2452,8 +2452,8 @@
    "motion": "ephem:lambda_geo_mars",
    "rate": 0.0014556474312778943,
    "rate_exact": "2342453/1609217280",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -2665,8 +2665,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -2878,8 +2878,8 @@
    "motion": "ephem:lambda_geo_saturn",
    "rate": 9.297880118922857e-05,
    "rate_exact": "32395/348412752",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -3091,8 +3091,8 @@
    "motion": "ephem:lambda_geo_uranus",
    "rate": 3.259289362033673e-05,
    "rate_exact": "589/18071424",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -3305,8 +3305,8 @@
    "motion": "ephem:lambda_geo_neptune",
    "rate": 1.6611050030441884e-05,
    "rate_exact": "6479/390041568",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -4800,8 +4800,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.0
   },
   {
@@ -4842,8 +4842,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.0
   },
   {
@@ -4884,8 +4884,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.101242287221,
    "rod": "lunette#r1",
    "apex": -1,
@@ -4933,8 +4933,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.0,
    "rod": "lunette#r1",
    "apex": 1,
@@ -12635,7 +12635,7 @@
     31.0493189091
    ],
    "z": [
-    258.5,
+    251.0,
     329.0
    ],
    "r": 2.0,
@@ -12696,7 +12696,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     7.7420795193,
     31.0493189091,
@@ -12801,7 +12801,7 @@
     28.7612822074
    ],
    "z": [
-    258.5,
+    251.0,
     317.0
    ],
    "r": 2.0,
@@ -12862,7 +12862,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     -14.0281376449,
     28.7612822074,
@@ -12967,7 +12967,7 @@
     13.0160982249
    ],
    "z": [
-    258.5,
+    251.0,
     323.0
    ],
    "r": 2.0,
@@ -13028,7 +13028,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     -29.233220606,
     13.0160982249,
@@ -13133,7 +13133,7 @@
     -8.8201292021
    ],
    "z": [
-    258.5,
+    251.0,
     311.0
    ],
    "r": 2.0,
@@ -13194,7 +13194,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     -30.7604505958,
     -8.8201292021,
@@ -13299,7 +13299,7 @@
     -26.5292192167
    ],
    "z": [
-    258.5,
+    251.0,
     305.0
    ],
    "r": 2.0,
@@ -13360,7 +13360,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     -17.8941478632,
     -26.5292192167,
@@ -13465,7 +13465,7 @@
     -31.8246946522
    ],
    "z": [
-    258.5,
+    251.0,
     293.0
    ],
    "r": 2.0,
@@ -13526,7 +13526,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     3.3449679061,
     -31.8246946522,
@@ -13631,7 +13631,7 @@
     -22.2289695871
    ],
    "z": [
-    258.5,
+    251.0,
     299.0
    ],
    "r": 2.0,
@@ -13692,7 +13692,7 @@
    "phys": -1,
    "scale": 1.0,
    "phase": 0.0,
-   "apex": -1,
+   "apex": 1,
    "apex_point": [
     23.0189685063,
     -22.2289695871,
@@ -13992,8 +13992,8 @@
    "motion": "ephem:lambda_geo_mercury",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14036,8 +14036,8 @@
    "motion": "ephem:lambda_geo_mercury",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.21075952853,
    "rod": "geo_mercury#r1",
    "apex": -1,
@@ -14089,9 +14089,9 @@
    "motion": "ephem:lambda_geo_mercury",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.21075952853,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.051039859269,
    "rod": "geo_mercury#r1",
    "apex": 1,
    "apex_point": [
@@ -14143,8 +14143,8 @@
    "motion": "ephem:lambda_geo_venus",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14187,8 +14187,8 @@
    "motion": "ephem:lambda_geo_venus",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.198077297065,
    "rod": "geo_venus#r1",
    "apex": -1,
@@ -14240,9 +14240,9 @@
    "motion": "ephem:lambda_geo_venus",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.198077297065,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.063722090734,
    "rod": "geo_venus#r1",
    "apex": 1,
    "apex_point": [
@@ -14294,8 +14294,8 @@
    "motion": "ephem:lambda_geo_mars",
    "rate": 0.0014556474312778943,
    "rate_exact": "2342453/1609217280",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14338,8 +14338,8 @@
    "motion": "ephem:lambda_geo_mars",
    "rate": 0.0014556474312778943,
    "rate_exact": "2342453/1609217280",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.161376892071,
    "rod": "geo_mars#r1",
    "apex": -1,
@@ -14391,9 +14391,9 @@
    "motion": "ephem:lambda_geo_mars",
    "rate": 0.0014556474312778943,
    "rate_exact": "2342453/1609217280",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.161376892071,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.100422495728,
    "rod": "geo_mars#r1",
    "apex": 1,
    "apex_point": [
@@ -14445,8 +14445,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14490,8 +14490,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.009831563292,
    "rod": "geo_jupiter#r1",
    "apex": -1,
@@ -14543,9 +14543,9 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.009831563292,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.251967824507,
    "rod": "geo_jupiter#r1",
    "apex": 1,
    "apex_point": [
@@ -14597,8 +14597,8 @@
    "motion": "ephem:lambda_geo_saturn",
    "rate": 9.297880118922857e-05,
    "rate_exact": "32395/348412752",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14641,8 +14641,8 @@
    "motion": "ephem:lambda_geo_saturn",
    "rate": 9.297880118922857e-05,
    "rate_exact": "32395/348412752",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.026685703051,
    "rod": "geo_saturn#r1",
    "apex": -1,
@@ -14694,9 +14694,9 @@
    "motion": "ephem:lambda_geo_saturn",
    "rate": 9.297880118922857e-05,
    "rate_exact": "32395/348412752",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.026685703051,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.235113684749,
    "rod": "geo_saturn#r1",
    "apex": 1,
    "apex_point": [
@@ -14748,8 +14748,8 @@
    "motion": "ephem:lambda_geo_uranus",
    "rate": 3.259289362033673e-05,
    "rate_exact": "589/18071424",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14792,8 +14792,8 @@
    "motion": "ephem:lambda_geo_uranus",
    "rate": 3.259289362033673e-05,
    "rate_exact": "589/18071424",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.161712466797,
    "rod": "geo_uranus#r1",
    "apex": -1,
@@ -14845,9 +14845,9 @@
    "motion": "ephem:lambda_geo_uranus",
    "rate": 3.259289362033673e-05,
    "rate_exact": "589/18071424",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.161712466797,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.100086921002,
    "rod": "geo_uranus#r1",
    "apex": 1,
    "apex_point": [
@@ -14900,8 +14900,8 @@
    "motion": "ephem:lambda_geo_neptune",
    "rate": 1.6611050030441884e-05,
    "rate_exact": "6479/390041568",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0
   },
   {
@@ -14945,8 +14945,8 @@
    "motion": "ephem:lambda_geo_neptune",
    "rate": 1.6611050030441884e-05,
    "rate_exact": "6479/390041568",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.073393576764,
    "rod": "geo_neptune#r1",
    "apex": -1,
@@ -14999,9 +14999,9 @@
    "motion": "ephem:lambda_geo_neptune",
    "rate": 1.6611050030441884e-05,
    "rate_exact": "6479/390041568",
-   "phys": -1,
-   "scale": 1.0,
-   "phase": 0.073393576764,
+   "phys": 1,
+   "scale": -1.0,
+   "phase": 0.188405811035,
    "rod": "geo_neptune#r1",
    "apex": 1,
    "apex_point": [
@@ -16186,8 +16186,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16344,8 +16344,8 @@
    "motion": "ephem:lambda_geo_mercury",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16400,8 +16400,8 @@
    "motion": "ephem:lambda_geo_venus",
    "rate": 0.002737803064108285,
    "rate_exact": "589/215136",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16456,8 +16456,8 @@
    "motion": "ephem:lambda_geo_mars",
    "rate": 0.0014556474312778943,
    "rate_exact": "2342453/1609217280",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16512,8 +16512,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16569,8 +16569,8 @@
    "motion": "ephem:lambda_geo_jupiter",
    "rate": 0.0002307947788500135,
    "rate_exact": "2945/12760254",
-   "phys": 1,
-   "scale": -1.0,
+   "phys": -1,
+   "scale": 1.0,
    "phase": 0.242136261216,
    "apex": -1,
    "apex_point": [
@@ -16625,8 +16625,8 @@
    "motion": "ephem:lambda_geo_saturn",
    "rate": 9.297880118922857e-05,
    "rate_exact": "32395/348412752",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16681,8 +16681,8 @@
    "motion": "ephem:lambda_geo_uranus",
    "rate": 3.259289362033673e-05,
    "rate_exact": "589/18071424",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -16738,8 +16738,8 @@
    "motion": "ephem:lambda_geo_neptune",
    "rate": 1.6611050030441884e-05,
    "rate_exact": "6479/390041568",
-   "phys": -1,
-   "scale": 1.0,
+   "phys": 1,
+   "scale": -1.0,
    "phase": 0.0,
    "apex": 1,
    "apex_point": [
@@ -18043,6 +18043,28 @@
     },
     {
      "c": [
+      -30.7604505958,
+      -8.8201292021
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_jupiter"
+     ],
+     "through": false
+    },
+    {
+     "c": [
+      -29.233220606,
+      13.0160982249
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_venus"
+     ],
+     "through": false
+    },
+    {
+     "c": [
       -21.0,
       -58.0
      ],
@@ -18051,6 +18073,28 @@
       "vers_horloge#z0"
      ],
      "through": true
+    },
+    {
+     "c": [
+      -17.8941478632,
+      -26.5292192167
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_saturn"
+     ],
+     "through": false
+    },
+    {
+     "c": [
+      -14.0281376449,
+      28.7612822074
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_mars"
+     ],
+     "through": false
     },
     {
      "c": [
@@ -18076,6 +18120,17 @@
     },
     {
      "c": [
+      3.3449679061,
+      -31.8246946522
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_neptune"
+     ],
+     "through": false
+    },
+    {
+     "c": [
       5.0,
       92.0
      ],
@@ -18087,6 +18142,17 @@
     },
     {
      "c": [
+      7.7420795193,
+      31.0493189091
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_mercury"
+     ],
+     "through": false
+    },
+    {
+     "c": [
       15.0,
       -58.0
      ],
@@ -18095,6 +18161,17 @@
       "vers_edt#z0"
      ],
      "through": true
+    },
+    {
+     "c": [
+      23.0189685063,
+      -22.2289695871
+     ],
+     "r": 2.3,
+     "ids": [
+      "car_uranus"
+     ],
+     "through": false
     },
     {
      "c": [
@@ -18159,6 +18236,13 @@
    ],
    "links": [
     "axe_soleil",
+    "car_jupiter",
+    "car_mars",
+    "car_mercury",
+    "car_neptune",
+    "car_saturn",
+    "car_uranus",
+    "car_venus",
     "geo_jupiter#z0",
     "geo_mars#z0",
     "geo_mercury#z0",

@@ -67,7 +67,7 @@
 | Fichier | Rôle | Dépend de |
 |---|---|---|
 | `v2/tools/scene_model.py` + `v2/tests/test_scene_model.py` | architecture.json → scene.json (taux, phases, sens) | trains.json, architecture.json |
-| `v2/tools/ephem.py` + `v2/tests/test_ephem.py` | angles des sorties en fonction des jours (Kepler J2000 + séculaire, Lune 5 termes, nœud, temps sidéral, EdT, Galiléens) ; validé contre `research/sources/horizons` | constants.json |
+| `v2/tools/ephem.py` + `v2/tests/test_ephem.py` | angles des sorties en fonction des jours (planètes : longitude moyenne L₀ + n·T commune avec les trains, ajustement DE441 2000–2100 ; autres éléments et taux séculaires de la table 1 de JPL ; Lune Meeus ch. 47, nœud, temps sidéral, EdT, Galiléens) ; validé contre `research/sources/horizons` (DE441, 2000–2100 : écart géocentrique max 0,24°, Saturne) | constants.json |
 | `v2/blender/lib/` | copies v1 : involute, outline, triangulate (+ en-tête « copié de build/… ») | — |
 | `v2/blender/parts.py` | constructeurs de maillages par `kind` (roues dentées vraies, coniques, couronnes, arbres, tringles, platines percées, blocs translucides) ; matériaux | lib/ |
 | `v2/blender/faces.py` | cadrans avant et arrière, aiguilles, orrery et tellurion du couvercle, caisse et verre | architecture.json (`faces`) |
@@ -141,7 +141,8 @@ Sorties lourdes dans `v2/out/` (ignoré par git). Longues commandes sous `caffei
   `V2_Kepler/V2_Kepler_<tour>`, parent Empty fixe `V2_K_<tour>` posé à l'origine de la tour (`towers.<p>.origin`,
   `center` ou `c`, sinon le centre de `axe_<p>`, sinon 0), qui porte `kepler_origin`. Maillage : formes 2D du repère
   local, îlots triangulés par CDT avec leurs trous et extrudés de z0 à z1 (variété fermée, normales sortantes) ; îlots
-  qui se recouvrent : union booléenne exacte. `gear` : roue à développante de `parts.gear_loops` (`teeth`, `m`, dent 0
+  qui se recouvrent : union 2D avant extrusion (CDT de toutes les arêtes, triangles gardés selon leur centre ; roue
+  pleine : point de Steiner au centre). `gear` : roue à développante de `parts.gear_loops` (`teeth`, `m`, dent 0
   sur +x local, jeu 0,03 mm), alésage `gear.bore`, sinon trou rond centré des formes, sinon support coaxial lié
   + 0,05. Origine au pivot, z au milieu de la couche, pose de repos = pose au 2026-01-01. Propriétés : `part_id kind
   tower kepler=1 law pivot z motion links meshes_with axis source label role` (+ `teeth m r_pitch ra bore` des roues,
@@ -153,7 +154,15 @@ Sorties lourdes dans `v2/out/` (ignoré par git). Longues commandes sous `caffei
   deux clés, doit rester ≪ π) est rendu dans les statistiques. Une roue de `scene.json` engrenée par une roue Kepler
   à pivot fixe (`gear.mesh_with`) devient menée : `motion = "kepler"`, `kepler_follow` = id de la menante,
   θ = `follow_ratio` · θ_menante + `follow_offset` (−z₁/z₂ ; une dent de la menée dans un creux de la menante sur la
-  ligne des centres, règle de `scene_model`), rotation seule. Loi `fixed` : `motion = "fixed"`.
+  ligne des centres, règle de `scene_model` ; parmi ces positions, la plus proche du calage de scene.json au
+  2026-01-01), rotation seule. Ses pièces coaxiales de même loi « ephem: » (d'axe +z, ou couchées comme la conique
+  d'onglet) suivent aussi (`coaxial_followers`). Puis, après les faces (`link_output_chains`), tout objet dont la loi
+  « ephem:K » est celle d'une pièce de scène liée « fixed » à une pièce de tour (arch_links) ou menée par elle suit
+  la tour : angle = scale·v + phase avec v tiré de θ de la tour (calage au 2026-01-01 sur `motion.outputs`, sinon sur
+  l'éphéméride ; une chaîne menée par denture garde son calage mécanique, seuls les objets hors scene.json — aiguilles,
+  bras de l'orrery — sont recalés). follow_ratio/follow_offset donnent l'angle autour de l'axe, posé sur le canal de
+  `animate.drive_channel` (pivot compris). Le rapport `kepler.law_followers` donne, par loi, l'écart à l'éphéméride
+  sur 2026. Loi `fixed` : `motion = "fixed"`.
 - **Contrôle** (`check.py`, section `kepler` de `out/check.json` et verdict global ; `kepler_check.py`) : maillages
   Kepler stricts ; relecture des images clés aux jours 0, 1, 57, 183, 300, 365 contre `pose` (`--kepler-tol-mm` 1e-4,
   `--kepler-tol-rad` 1e-5 : float32) ; interférences sur au moins `--kepler-states` (48 → grille 7 × 7) états (L, LT)

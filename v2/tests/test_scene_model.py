@@ -254,6 +254,16 @@ class SceneModelTest(unittest.TestCase):
             with self.assertRaises(SM.SceneError, msg=f"{sid}.{field}"):
                 SM.build(copy.deepcopy(self.arch), tr)
 
+    def test_geo_z0_sense_checked_against_declared_chain(self):
+        """check_geo_sources ne compare pas z0 à sa propre source : il le compare à la chaîne déclarée dans
+        architecture.json. Une chaîne déclarée sans le montage en U (ou avec un « ext » de plus) est refusée."""
+        for mutate in (lambda rv: rv.update(reglage="côté d'engrènement d'une conique"),
+                       lambda rv: rv.update(chaine=["con", "ext", "con", "ext"])):
+            ar = copy.deepcopy(self.arch)
+            mutate(next(r for r in ar["renvois"] if r["id"] == "geo_mars"))
+            with self.assertRaises(SM.SceneError):
+                SM.build(ar, copy.deepcopy(self.trains))
+
     def test_teeth_mismatch_fails(self):
         ar = copy.deepcopy(self.arch)
         next(it for it in ar["items"] if it["id"] == "venus_L#w3")["teeth"] = 125
@@ -335,6 +345,20 @@ class SceneSenseTest(unittest.TestCase):
                 self.assertLess(arb["z"][1], 0.5 * (rod["z"][0] + rod["z"][1]) - rod["r"])
             n += 1
         self.assertEqual(n, 4)
+
+    def test_geo_routes_turn_with_tower_and_hand(self):
+        """Renvois geo_<p> montés en U : la conique du carrousel est sous le sommet (son arbre y descend), l'arbre
+        z0 (collerette de la tour de Kepler) et l'aiguille tube_<p> tournent comme trains.json <p>_geo, l'arbre du
+        carrousel à l'envers (64:64 extérieur)."""
+        for p in SM.PLANETS:
+            want = self.S[f"{p}_geo"]["phys"]
+            z0, tube, car = self.parts[f"geo_{p}#z0"], self.parts[f"tube_{p}"], self.parts[f"car_{p}"]
+            mitre = self.parts[f"car_{p}#mitre"]
+            self.assertEqual((z0["phys"], tube["phys"], car["phys"]), (want, want, -want), p)
+            self.assertEqual(mitre["apex"], 1, p)
+            self.assertLess(car["z"][0], mitre["apex_point"][2] - SM.BEVEL_SPAN[1] + 1e-9, p)
+        for nm in ("moon", "node"):  # montage en Z (blocs non dessinés)
+            self.assertEqual(self.parts[f"car_{nm}#mitre"]["apex"], -1, nm)
 
     def test_orrery_rods_turn_like_lid_arms(self):
         """faces_lid : bras de l'orrery = +λ autour de +Y (scale +1) ; les tringles qui les mènent tournent pareil."""

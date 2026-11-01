@@ -9,7 +9,8 @@ Contrat (v2/blender/CONTRACT.md § 2-3) :
 - motion == 'kepler'      → pièce des tours de Kepler (kepler_build.py ; seulement si spec/kepler.json existe) : images
   clés cuites (une par step_days) de location x, y (repère du parent « V2_K_<tour> ») et rotation_euler[2] = θ, avec
   (x, y, θ) = motion_api.pose(pièce, motion_api.state_from_jours(tour, jours)), θ déroulé puis centré, LINEAR ;
-  roue de la scène menée par une roue Kepler (« kepler_follow ») : rotation seule, follow_ratio · θ + follow_offset ;
+  pièce menée par une pièce Kepler (« kepler_follow » : roue engrenée, pièce coaxiale, chaîne d'une sortie) : rotation
+  seule, angle autour de son axe = follow_ratio · θ + follow_offset, posé sur le canal de drive_channel ;
 - motion == 'fixed'       → rien.
 Canal piloté (drive_channel), dans cet ordre :
 1. convention de parts.py : objet en mode 'XYZ' portant « spin_index » (0 ou 2) dont la composante pilotée tourne
@@ -397,17 +398,21 @@ def bake_kepler(obj, ctx, j0, days, step_days=1, frame0=1, cache=None):
     jours = sample_jours(j0, days, step_days)
     frames = frame0 + (jours - j0)
     x, y, th = kepler_track(ctx["api"], part, jours, cache)
-    obj.rotation_mode = "XYZ"
-    for path, idx in (("location", 0), ("location", 1), ("rotation_euler", 2)):
-        obj.driver_remove(path, idx)
     if lead is not None:
+        # pièce menée : angle autour de son axe (convention « ephem: »), sur son canal (pivot compris)
+        tgt, sign, ridx = drive_channel(obj)
+        tgt.driver_remove("rotation_euler", ridx)
         th = float(obj["follow_ratio"]) * th + float(obj["follow_offset"])
+        _set_keys(_fcurve(tgt, "rotation_euler", ridx), frames, center_turns(sign * th))
     else:
+        obj.rotation_mode = "XYZ"
+        for path, idx in (("location", 0), ("location", 1), ("rotation_euler", 2)):
+            obj.driver_remove(path, idx)
         par = obj.parent
         ox, oy = (float(v) for v in par["kepler_origin"]) if par is not None and "kepler_origin" in par else (0, 0)
         _set_keys(_fcurve(obj, "location", 0), frames, x - ox)
         _set_keys(_fcurve(obj, "location", 1), frames, y - oy)
-    _set_keys(_fcurve(obj, "rotation_euler", 2), frames, center_turns(th))
+        _set_keys(_fcurve(obj, "rotation_euler", 2), frames, center_turns(th))
     return float(np.abs(np.diff(th)).max()) if len(th) > 1 else 0.0
 
 

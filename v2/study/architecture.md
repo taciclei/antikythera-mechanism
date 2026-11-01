@@ -22,7 +22,7 @@ Chaque défaut trouvé a été corrigé ; le § 1 dit lesquels et comment.
   avec des platines intérieures en aluminium.
 - **Trois faces** : devant le ciel vu de la Terre, derrière le calendrier et les éclipses, dessus le système solaire.
 - **Cinq étages**, sept **tours planétaires** et un **bloc de la Lune**.
-- **Environ 511 roues dentées**, détaillées au § 7.
+- **Environ 513 roues dentées**, détaillées au § 7.
 - **Vérifié** :
   - 379 pièces modélisées en 3D (cylindres et tringles, avec leur cote z) ;
   - **0 collision** ;
@@ -108,7 +108,7 @@ Comme dans la v1, c'est la géométrie qui commande ici, pas le rapport.
    - le train moyen, à l'étage 4. Un pignon fou sur tenon reprend Y du tube vers l'entrée du train (24 → fou → 24, même sens), et la roue finale revient sur l'axe, comme dans la minuterie d'une horloge ;
    - l'unité de Kepler de la planète et une copie de celle de la Terre, à l'étage 3 ;
    - le module vectoriel, à l'étage 2.
-5. **Vers l'avant**, chaque sortie rejoint la pile de tubes du grand cadran par une tringle et un **carrousel** de neuf arbres, à 40° d'intervalle sur un cercle de 32 mm.
+5. **Vers l'avant**, chaque sortie rejoint la pile de tubes du grand cadran par une tringle et un **carrousel** de neuf arbres, à 40° d'intervalle sur un cercle de 32 mm. Pour les sept planètes, l'arbre du carrousel descend sous le sommet de la tringle (pivot sur P1), si bien que le renvoi conique inverse le sens (§ 8).
 
 ## 3. Les trois faces
 
@@ -335,7 +335,7 @@ prise, couronne du bus, roue finale) ou le pignon de 10 taillé dans l'arbre de 
 
 | Poste | Roues |
 |---|---|
-| trains, différentiels et pas à pas de trains.json | 196 |
+| trains, différentiels et pas à pas de trains.json | 198 |
 | couronnes des 4 moyeux (96 dents) | 4 |
 | tringles de bus vers 11 trains (pignon 24, pignon 24, couronne 96) | 33 |
 | reprises 1:1 du tube Y dans les 7 tours (couple, ou couple et pignon fou) | 21 |
@@ -377,7 +377,7 @@ prise, couronne du bus, roue finale) ou le pignon de 10 taillé dans l'arbre de 
 | demi-roues anti-jeu (ciseaux) des 9 couples 64:64 du carrousel | 9 |
 | bloc du temps : couple 15:179 de la précession + pignon fou | 3 |
 | bloc du temps : copie de l'UAK Terre (couple d'entrée) | 2 |
-| **Total** | **511** |
+| **Total** | **513** |
 
 **Règles de compte :**
 - une tringle 1:1 a deux couples coniques, soit 4 roues ;
@@ -394,23 +394,28 @@ prise, couronne du bus, roue finale) ou le pignon de 10 taillé dans l'arbre de 
 - un renvoi conique (ou une couronne) peut faire l'un ou l'autre : cela dépend de la face où engrène le pignon.
 
 Chaque chaîne de renvoi contient au moins un renvoi conique ou un pignon fou. Le sens de chaque arbre peut donc
-toujours être réglé pour retrouver le sens `phys` de `trains.json`. Le contrôle sur pièces réelles se fera en 3D.
+toujours être réglé pour retrouver le sens `phys` de `trains.json`. Pour les renvois geo_<p>, ce réglage est fait
+(2026-10-07) : la conique du carrousel est sous le sommet de la tringle (montage en U), si bien que l'arbre z0 tourne
+comme la sortie de la tour de Kepler et comme l'aiguille. `tools/kepler/arch_sense.py` le vérifie sur 2026 ;
+`scene_model.py` refuse une scène où l'aiguille ne tournerait pas comme `trains.json`, ou z0 pas comme la chaîne
+déclarée ci-dessous (« chaine », montage en U) ; Lean (`sens_geo_*`) compose les mêmes signes déclarés, le côté du
+sommet des coniques restant pour lui une hypothèse. Le contrôle sur pièces réelles se fera en 3D.
 
 | Renvoi | Chaîne | Sens sans réglage | Réglage |
 |---|---|---|---|
-| `geo_mercury` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_mercury` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_mercury` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_venus` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_venus` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_venus` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_mars` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_mars` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_mars` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_jupiter` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_jupiter` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_jupiter` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_saturn` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_saturn` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_saturn` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_uranus` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_uranus` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_uranus` | ext → con → con → ext | + | côté d'engrènement d'une conique |
-| `geo_neptune` | con → con → ext | − | côté d'engrènement d'une conique |
+| `geo_neptune` | con → con → ext | − | fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille |
 | `orr_neptune` | ext → con → con → ext | + | côté d'engrènement d'une conique |
 | `orr_earth` | ext → con → con → ext | + | côté d'engrènement d'une conique |
 | `moon_true` | ext → con → con → ext | + | côté d'engrènement d'une conique |
@@ -423,7 +428,7 @@ toujours être réglé pour retrouver le sens `phys` de `trains.json`. Le contr�
 | `vers_edt` | con → con | + | côté d'engrènement d'une conique |
 | `prec_avant` | int | + | aucun (même sens) |
 | `tellurion` | ext → con → con | − | côté d'engrènement d'une conique |
-| `lunette` | con → con | + | côté d'engrènement d'une conique |
+| `lunette` | con → con | + | lunette#z0 au-dessus de geo_jupiter#m1p : sens inverse de geo_jupiter#z0, réglé à l'entrée du bloc de Laplace |
 | `manivelle` | con | + | côté d'engrènement d'une conique |
 | `temps_J` | con → con | + | côté d'engrènement d'une conique |
 | `temps_Y` | con → con | + | côté d'engrènement d'une conique |
@@ -459,7 +464,7 @@ friction ne servent qu'à la mise à l'heure initiale.
 
 | Poste | Masse (g) |
 |---|---|
-| roues des trains (trains.json, sans les options) | 1659 |
+| roues des trains (trains.json, sans les options) | 1668 |
 | roues des différentiels | 458 |
 | roues de renvoi et roues internes (architecture) | 1498 |
 | platines intérieures (laiton, ajourées 50 %) | 5184 |
@@ -501,12 +506,14 @@ Avec des platines intérieures en aluminium, la masse descend à **20,7 kg**. Le
 - **Différentiels** : à engrenages droits (satellites par paires), même relation que les différentiels coniques de
   `trains.json`, mais 3 plans de haut.
 - **Les excentriques les plus fins :**
-  - l'épicyclet de Mars (0,087 mm) ;
+  - l'épicyclet de Mars (0,084 mm dans la tour dessinée, `spec/kepler.json` ; 0,087 mm à l'échelle de l'étude) ;
   - le bras Soleil de Neptune (1,6 mm).
 
   Ils se font par bague excentrique réglable ou par électroérosion.
 
-## 11. Budget d'erreur attendu (2000–2100)
+## 11. Budget d'erreur attendu (2000–2100) : conception
+
+Les chiffres ci-dessous sont ceux de la conception, calculés sur les modèles avant tout dessin. Les tours de Kepler dessinées les mesurent (rapport du 2026-10-07, `study/kepler.md` § 1) : simulées par leur cinématique exacte, toutes restent sous leur seuil (géométrie × 1,2 + 0,01°) contre le modèle képlérien d'`ephem.py` ; contre le ciel réel (DE441), elles restent à 0,26° au plus (Saturne), et Jupiter, Saturne et Neptune dépassent ce seuil (physique hors Kepler). Ces mesures supposent des paliers parfaits (`study/kepler.md` § 9).
 
 | Aiguille | Géométrie | Physique hors Kepler | Tolérance 0,02 mm | Rapport (°/siècle) |
 |---|---|---|---|---|
@@ -533,8 +540,10 @@ Avec des platines intérieures en aluminium, la masse descend à **20,7 kg**. Le
 
 ## 12. Ce que cette architecture ne prouve pas encore
 
-- **Les blocs restent des enveloppes estimées**, pas des pièces : cascade lunaire, calendrier, temps, Laplace, UAK,
-  modules. Leur intérieur, y compris les interfaces du § 6, sera dessiné et vérifié en 3D.
+- **Les blocs restent des enveloppes estimées**, pas des pièces : cascade lunaire, calendrier, temps, Laplace. Leur
+  intérieur, y compris les interfaces du § 6, sera dessiné et vérifié en 3D. Les UAK et les modules sont dessinés
+  pièce par pièce dans les tours de Kepler (`spec/kepler.json`, `study/kepler.md`) ; ils remplacent leurs blocs
+  dans la maquette depuis la phase K2.
 - **Le socle de l'orrery** n'est vérifié que pour l'espacement des tringles qui y arrivent.
 - **La dynamique n'est pas calculée :** efforts, frottements, flexion.
 - **Le modèle est fait de disques.** Une roue est un disque plein (tête de dent) ; une conique couchée est un disque
@@ -542,5 +551,13 @@ Avec des platines intérieures en aluminium, la masse descend à **20,7 kg**. Le
 
 ## 13. Suite
 
-1. Construction 3D dans Blender à partir de `spec/architecture.json`, avec contrôle d'interférence pièce par pièce.
-2. Preuves Lean 4 des rapports de `trains.json` et des identités exactes : Laplace, Hooke, calendrier.
+1. Fait (phase K2, 2026-10-08, sur l'architecture actuelle, montage en U des renvois geo_<p> compris) :
+   construction 3D dans Blender à partir de `spec/architecture.json` et des 327 pièces des tours de Kepler, avec
+   contrôle d'interférence pièce par pièce (`blender/README.md`) : 162 contacts d'engrenage sans recouvrement sur
+   24 instants, 557 paires voisines et 16 324 paires des tours (grille planète × Terre) sans collision. Les aiguilles
+   des planètes et du Soleil sont menées par les tours.
+2. Fait : preuves Lean 4 des rapports de `trains.json` et des identités exactes, dont Laplace, Hooke et le calendrier
+   (`lean/`, 256 théorèmes).
+3. En cours : tours de Kepler (`study/kepler.md`) ; les 8 tours passent tous les contrôles, tenue mécanique
+   comprise (le « nid » coaxial central y est une référence rigide, décision du propriétaire du 2026-10-08, `study/kepler.md` § 9),
+   et elles sont construites dans la maquette (phase K2). Reste l'intérieur des autres blocs.

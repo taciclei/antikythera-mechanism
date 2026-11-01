@@ -7,6 +7,7 @@ Segments :
   "ext" (roues droites extérieures : inverse), "int" (intérieure : garde), "fou" (pignon fou : inverse),
   "con" (renvoi conique ou couronne : le sens se choisit par la face d'engrènement).
 « roues » : roues ajoutées par ce renvoi (en plus de trains.json) ; « interne » : roues dans un bloc, non dessinées.
+« reglage » : le réglage de sens retenu, quand il est fait (tableau des sens d'arch_report.signs).
 """
 from arch_layout import CENTRE, CRANK_IN, J_DAY, M_MOON, NAME_FR, PLATE, TOWER_ORDER, TOWERS, de
 
@@ -19,6 +20,7 @@ for _p in TOWER_ORDER:
                    "role": f"longitude géocentrique {de(NAME_FR[_p])} vers la pile avant",
                    "links": [f"mod_{_p}", f"axe_{_p}"], "car": _p,
                    "chaine": ["con", "con", "ext"], "roues": 6,
+                   "reglage": "fait : conique du carrousel sous le sommet (montage en U) ; z0 tourne comme l'aiguille",
                    "segs": [("z", (_x, _y), ("E2", "mod"), ("E1", "T1")), ("rod", (_x, _y), "carrousel", ("E1", "T1"))]})
     ROUTES.append({"id": f"orr_{_p}", "shaft": f"orrery_{_p}", "kind": "orr", "tower": _p,
                    "role": f"longitude héliocentrique {de(NAME_FR[_p])} vers l'orrery (suiveur F)",
@@ -66,6 +68,8 @@ ROUTES += [
      "segs": [("z", (-30.0, -92.0), ("E5", "meca"), ("E3", "T1")), ("rod", (-30.0, -92.0), (-30.0, TOP), ("E3", "T1"))]},
     {"id": "lunette", "shaft": "jupiter_geo", "kind": "out", "role": "longitude géocentrique de Jupiter vers la lunette",
      "links": ["geo_jupiter#z0", "geo_jupiter#r1", "geo_jupiter#m1p", "laplace"], "chaine": ["con", "con"], "roues": 4,
+     "reglage": "lunette#z0 au-dessus de geo_jupiter#m1p : sens inverse de geo_jupiter#z0, réglé à l'entrée du bloc "
+                "de Laplace",
      "segs": [("z", TOWERS["jupiter"], ("E1", "T1"), ("E1", "T2")), ("rod", TOWERS["jupiter"], (-188.0, -118.0), ("E1", "T2"))]},
     {"id": "manivelle", "shaft": "J", "kind": "in", "role": "manivelle (paroi gauche) vers l'arbre-jour", "links": ["J5"],
      "hub": "J5", "exit": "p", "chaine": ["con"], "roues": 1, "segs": [("rod", CRANK_IN, "hub", ("E5", "T2"))]},

@@ -2922,34 +2922,48 @@
    "id": "mars_epicyclet",
    "kind": "train",
    "subsystem": "planets",
-   "name_fr": "Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1)",
+   "name_fr": "Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1 réverté, coaxial à L)",
    "src": "mars_L",
    "stages": [
     [
-     60,
-     20,
+     48,
+     16,
+     "external"
+    ],
+    [
+     32,
+     32,
      "external"
     ]
    ],
    "sign": 1,
    "exact": true,
-   "phys": -1,
+   "longitude": true,
+   "phys": 1,
    "modules_mm": [
+    "1/2",
     "1/2"
    ],
    "geometry": [
     {
      "pitch_d_mm": [
-      30.0,
-      10.0
+      24.0,
+      8.0
      ],
-     "centre_distance_mm": 20.0
+     "centre_distance_mm": 16.0
+    },
+    {
+     "pitch_d_mm": [
+      16.0,
+      16.0
+     ],
+     "centre_distance_mm": 16.0
     }
    ],
    "rate_turns_per_day": "2342453/536405760",
    "rate_turns_per_tropical_year": 1.5949915655614735,
    "ratio": "3",
-   "n_reversals": 1
+   "n_reversals": 2
   },
   {
    "id": "mercury_E",
@@ -5441,7 +5455,7 @@
   {
    "kind": "ratio",
    "shaft": "mars_epicyclet",
-   "statement": "ω mars_epicyclet = (60 / 20) · ω mars_L",
+   "statement": "ω mars_epicyclet = (48·32 / 16·32) · ω mars_L",
    "rate_vs_J": "2342453/536405760"
   },
   {
@@ -5769,14 +5783,14 @@
  "inventory": {
   "designed_pairs": 38,
   "designed_wheels": 76,
-  "exact_pairs": 18,
-  "exact_wheels": 36,
+  "exact_pairs": 19,
+  "exact_wheels": 38,
   "idlers": 2,
   "differentials": 10,
   "diff_wheels": 78,
   "steppers": 2,
   "transfer_wheels_estimate": 87,
-  "total_estimate": 283,
+  "total_estimate": 285,
   "largest_wheels": [
    {
     "pitch_d_mm": 180.0,

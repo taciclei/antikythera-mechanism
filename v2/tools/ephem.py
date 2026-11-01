@@ -1,8 +1,10 @@
 """Éphémérides de l'Anticythère 2.0 (module « ephem », voir blender/CONTRACT.md).
 
 Angles des sorties non linéaires de la machine en fonction de ``jours`` = jours depuis J2000.0
-(2000-01-01 12:00 TT, sans ΔT : la même échelle sert de TT et de temps civil). Précision modeste,
-1900-2100, sans réseau.
+(2000-01-01 12:00 TT, sans ΔT : la même échelle sert de TT et de temps civil). Précision modeste, sans
+réseau ; elle est chiffrée sur 2000-2100 seulement (contre DE441, tests/test_ephem.py) : les longitudes moyennes
+des planètes sont un ajustement linéaire sur 2000-2100, prolongé tel quel avant 2000 (1900-2000 : extrapolation
+non vérifiée faute de données de référence dans research/sources/horizons).
 
 API partagée
 ------------
@@ -23,9 +25,21 @@ Conventions
 
 Modèles et sources
 ------------------
-- Planètes : éléments képlériens et taux séculaires de la table 1 de JPL « Approximate Positions of the
-  Planets » (research/sources/jpl_approx_pos_2026-10-03.txt, 1800-2050, taux séculaires prolongés au-delà) ;
-  barycentre Terre-Lune pris pour la Terre ; longitudes géométriques (sans temps de lumière ni aberration).
+- Planètes : **longitude moyenne L(t) = L₀ + n·T commune avec les trains** : n et L₀ sont l'ajustement linéaire
+  de L = Ω + ω + M sur les éléments osculateurs DE441 de JPL Horizons, 2000-2100 au pas de 10 j
+  (research/constants.json, ``planets.<p>.mean_motion`` et ``horizons_DE441_fit_2000_2100`` ; héliocentriques
+  pour Mercure, Vénus, Terre et Mars, barycentriques pour Jupiter à Neptune). Ce sont les taux que visent les
+  trains (spec/trains.json) : le contrôle machine contre éphémérides ne mesure donc que la machine (choix de
+  denture et mécanismes), pas un désaccord entre deux tables. Les autres éléments (a, e, I, ϖ, Ω et leurs taux
+  séculaires) restent ceux de la table 1 de JPL « Approximate Positions of the Planets »
+  (research/sources/jpl_approx_pos_2026-10-03.txt, 1800-2050, taux séculaires prolongés au-delà).
+  Barycentre Terre-Lune pris pour la Terre ; longitudes géométriques (sans temps de lumière ni aberration).
+  Écart max 2000-2100 à DE441 (tests/test_ephem.py, longitude géocentrique, Terre = BTL) : Soleil 0,006°,
+  Mercure 0,012°, Vénus 0,015°, Mars 0,053°, Jupiter 0,14°, Saturne 0,24° (0,17° jusqu'en 2050),
+  Uranus 0,038°, Neptune 0,023° ; avec les longitudes moyennes de la table 1, c'était 0,007 · 0,013 · 0,020 ·
+  0,053 · 0,18 · 0,37 · 0,059 · 0,026°. Le reste (Jupiter, Saturne surtout) vient des perturbations mutuelles
+  (grande inégalité, mouvement réflexe du Soleil), absentes d'un modèle képlérien. Le BTL au lieu du centre de
+  la Terre décale le Soleil de 0,002° au plus, Vénus de 0,007°, Mars de 0,005°, Mercure de 0,003°.
 - Lune : Meeus, *Astronomical Algorithms*, ch. 47 (ELP-2000/82 tronquée, tables 47.A et 47.B complètes,
   ~10″), ramenée de l'équinoxe de la date au repère J2000 en retirant la précession générale p_A.
 - Précession générale p_A : IAU 2006 (Capitaine et al. 2003), termes en T et T².
@@ -128,9 +142,10 @@ def p_A(jours):
     return (P_A_ARCSEC[0]*T + P_A_ARCSEC[1]*T*T)*ARCSEC
 
 
-# ------------------------------------------------------------------ planètes : JPL, table 1 (1800-2050)
+# ------------------------------------------------------------------ planètes : JPL, table 1 (1800-2050) et DE441
 
-# a (ua), e, I (°), L (°), varpi (°), Omega (°) ; puis les taux par siècle julien
+# a (ua), e, I (°), L (°), varpi (°), Omega (°) ; puis les taux par siècle julien. L et son taux ne servent plus
+# (voir _MEAN_L) ; ils restent pour la fidélité à la source et pour les diagnostics.
 _JPL_T1 = {
     'mercury': ((0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593),
                 (0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081)),
@@ -150,6 +165,26 @@ _JPL_T1 = {
                 (0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664)),
 }
 PLANETS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
+
+# Longitude moyenne : L₀ (°, à J2000) et taux sidéral n (°/siècle julien), ajustement linéaire DE441 2000-2100
+# (research/constants.json : n = planets.<p>.mean_motion.deg_per_century_sidereal, base des trains de
+# spec/trains.json ; L₀ = horizons_DE441_fit_2000_2100, même ajustement, barycentrique de Jupiter à Neptune).
+_MEAN_L = {
+    'mercury': (252.25083365, 149472.67472588),
+    'venus': (181.98053565, 58517.815231014),
+    'earth': (100.46392525, 35999.372865316),
+    'mars': (-4.55395617, 19140.302043819),
+    'jupiter': (34.38010699, 3034.722761612),
+    'saturn': (50.00920635, 1222.5742261528),
+    'uranus': (313.22033257, 428.55870851516),
+    'neptune': (-55.10843689, 218.42764007231),
+}
+
+
+def mean_longitude(name, jours):
+    """Longitude moyenne continue L₀ + n·T (rad) d'une planète ('earth' = barycentre Terre-Lune), repère J2000."""
+    L0, n = _MEAN_L[name]
+    return (L0 + n*_T(jours))*DEG
 
 
 def kepler_E(M, e, iterations=8):
@@ -178,8 +213,9 @@ def _planet(name, jours):
     """(x, y, z) héliocentriques J2000 (ua) et longitude moyenne continue L (rad) d'une planète."""
     el, rate = _JPL_T1[name]
     T = _T(jours)
-    a, e, inc, L, varpi, node = (el[k] + rate[k]*T for k in range(6))
-    inc, L, varpi, node = inc*DEG, L*DEG, varpi*DEG, node*DEG
+    a, e, inc, _, varpi, node = (el[k] + rate[k]*T for k in range(6))
+    inc, varpi, node = inc*DEG, varpi*DEG, node*DEG
+    L = mean_longitude(name, jours)
     x, y, z = orbit_xyz(a, e, inc, node, varpi - node, _wrap(L - varpi))
     return x, y, z, L
 

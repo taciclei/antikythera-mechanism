@@ -7,6 +7,33 @@ import arch_routes as R
 from arch_doc import UAK_FR, V2, f0, f1, stages_txt, table, xy
 
 
+def _et(xs):
+    return ", ".join(xs[:-1]) + " et " + xs[-1] if len(xs) > 1 else "".join(xs)
+
+
+def _measured_note():
+    """Le § 11 est un budget de conception : renvoi aux mesures des tours dessinées (spec/kepler_report.json)."""
+    p = os.path.join(V2, "spec", "kepler_report.json")
+    head = ("Les chiffres ci-dessous sont ceux de la conception, calculés sur les modèles avant tout dessin. ")
+    if not os.path.exists(p):
+        return head + "Les tours de Kepler dessinées les mesureront (`tools/kepler/verify.py`).\n"
+    with open(p) as f:
+        kr = json.load(f)
+    fr_name = L.NAME_FR
+    sky = kr["machine_vs_de441"]["towers"]
+    worst = max((v["machine_max_deg"], t) for t, d in sky.items() for k, v in d.items() if k != "helio")
+    over = [fr_name.get(t, t) for t, d in sky.items() if any(v["au_dela_du_seuil_6_2"] for v in d.values())]
+    ok_eph = all(t["checks"]["ephemerides"]["ok"] for t in kr["towers"].values())
+    return (head + f"Les tours de Kepler dessinées les mesurent (rapport du {kr['meta']['date']}, "
+            "`study/kepler.md` § 1) : simulées par leur cinématique exacte, "
+            + ("toutes restent sous leur seuil (géométrie × 1,2 + 0,01°) contre le modèle képlérien d'`ephem.py`"
+               if ok_eph else "certaines dépassent leur seuil contre le modèle képlérien d'`ephem.py`")
+            + f" ; contre le ciel réel (DE441), elles restent à {_deg(worst[0])} au plus ({fr_name.get(worst[1], worst[1])})"
+            + (f", et {_et(over)} {'dépassent' if len(over) > 1 else 'dépasse'} ce seuil (physique hors Kepler)"
+               if over else "")
+            + ". Ces mesures supposent des paliers parfaits (`study/kepler.md` § 9).\n")
+
+
 def _deg(x, nd=2):
     return f"{x:.{nd}f}°".replace(".", ",").replace("-", "−")
 
@@ -118,7 +145,12 @@ prise, couronne du bus, roue finale) ou le pignon de 10 taillé dans l'arbre de 
 - un renvoi conique (ou une couronne) peut faire l'un ou l'autre : cela dépend de la face où engrène le pignon.
 
 Chaque chaîne de renvoi contient au moins un renvoi conique ou un pignon fou. Le sens de chaque arbre peut donc
-toujours être réglé pour retrouver le sens `phys` de `trains.json`. Le contrôle sur pièces réelles se fera en 3D.
+toujours être réglé pour retrouver le sens `phys` de `trains.json`. Pour les renvois geo_<p>, ce réglage est fait
+(2026-10-07) : la conique du carrousel est sous le sommet de la tringle (montage en U), si bien que l'arbre z0 tourne
+comme la sortie de la tour de Kepler et comme l'aiguille. `tools/kepler/arch_sense.py` le vérifie sur 2026 ;
+`scene_model.py` refuse une scène où l'aiguille ne tournerait pas comme `trains.json`, ou z0 pas comme la chaîne
+déclarée ci-dessous (« chaine », montage en U) ; Lean (`sens_geo_*`) compose les mêmes signes déclarés, le côté du
+sommet des coniques restant pour lui une hypothèse. Le contrôle sur pièces réelles se fera en 3D.
 """)
     P.append(table(["Renvoi", "Chaîne", "Sens sans réglage", "Réglage"],
                    [[f"`{s['renvoi']}`", s["chaine"], s["sens_fixe"], s["reglage"]] for s in out["sens"]]))
@@ -178,13 +210,14 @@ Avec des platines intérieures en aluminium, la masse descend à **{f1(m['total_
 - **Différentiels** : à engrenages droits (satellites par paires), même relation que les différentiels coniques de
   `trains.json`, mais 3 plans de haut.
 - **Les excentriques les plus fins :**
-  - l'épicyclet de Mars (0,087 mm) ;
+  - l'épicyclet de Mars (0,084 mm dans la tour dessinée, `spec/kepler.json` ; 0,087 mm à l'échelle de l'étude) ;
   - le bras Soleil de Neptune (1,6 mm).
 
   Ils se font par bague excentrique réglable ou par électroérosion.
 
-## 11. Budget d'erreur attendu (2000–2100)
+## 11. Budget d'erreur attendu (2000–2100) : conception
 """)
+    P.append(_measured_note())
     rows = []
     for r in b["planetes"]:
         key = [p for p in L.TOWER_ORDER if L.NAME_FR[p] == r["sortie"]][0]
@@ -208,8 +241,10 @@ Avec des platines intérieures en aluminium, la masse descend à **{f1(m['total_
 
 ## 12. Ce que cette architecture ne prouve pas encore
 
-- **Les blocs restent des enveloppes estimées**, pas des pièces : cascade lunaire, calendrier, temps, Laplace, UAK,
-  modules. Leur intérieur, y compris les interfaces du § 6, sera dessiné et vérifié en 3D.
+- **Les blocs restent des enveloppes estimées**, pas des pièces : cascade lunaire, calendrier, temps, Laplace. Leur
+  intérieur, y compris les interfaces du § 6, sera dessiné et vérifié en 3D. Les UAK et les modules sont dessinés
+  pièce par pièce dans les tours de Kepler (`spec/kepler.json`, `study/kepler.md`) ; ils remplacent leurs blocs
+  dans la maquette depuis la phase K2.
 - **Le socle de l'orrery** n'est vérifié que pour l'espacement des tringles qui y arrivent.
 - **La dynamique n'est pas calculée :** efforts, frottements, flexion.
 - **Le modèle est fait de disques.** Une roue est un disque plein (tête de dent) ; une conique couchée est un disque
@@ -217,7 +252,15 @@ Avec des platines intérieures en aluminium, la masse descend à **{f1(m['total_
 
 ## 13. Suite
 
-1. Construction 3D dans Blender à partir de `spec/architecture.json`, avec contrôle d'interférence pièce par pièce.
-2. Preuves Lean 4 des rapports de `trains.json` et des identités exactes : Laplace, Hooke, calendrier.
+1. Fait (phase K2, 2026-10-08, sur l'architecture actuelle, montage en U des renvois geo_<p> compris) :
+   construction 3D dans Blender à partir de `spec/architecture.json` et des 327 pièces des tours de Kepler, avec
+   contrôle d'interférence pièce par pièce (`blender/README.md`) : 162 contacts d'engrenage sans recouvrement sur
+   24 instants, 557 paires voisines et 16 324 paires des tours (grille planète × Terre) sans collision. Les aiguilles
+   des planètes et du Soleil sont menées par les tours.
+2. Fait : preuves Lean 4 des rapports de `trains.json` et des identités exactes, dont Laplace, Hooke et le calendrier
+   (`lean/`, 256 théorèmes).
+3. En cours : tours de Kepler (`study/kepler.md`) ; les 8 tours passent tous les contrôles, tenue mécanique
+   comprise (le « nid » coaxial central y est une référence rigide, décision du propriétaire du 2026-10-08, `study/kepler.md` § 9),
+   et elles sont construites dans la maquette (phase K2). Reste l'intérieur des autres blocs.
 """)
     return P

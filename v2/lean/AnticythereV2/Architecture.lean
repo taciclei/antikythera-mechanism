@@ -127,6 +127,34 @@ theorem place_moon_L :
     (1) * (-1) * (11 * 22 * 19 / (25 * 75 * 67)) := by
   norm_num
 
+/-- Renvoi `geo_mercury` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `mercury_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_mercury tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_mercury : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_venus` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `venus_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_venus tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_venus : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_mars` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `mars_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_mars tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_mars : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_jupiter` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `jupiter_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_jupiter tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_jupiter : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_saturn` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `saturn_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_saturn tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_saturn : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_uranus` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `uranus_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_uranus tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_uranus : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
+/-- Renvoi `geo_neptune` (con → con → ext, conique du carrousel montée en U) : l'arbre z0, calé sur la collerette de la tour de Kepler, tourne comme trains.json `neptune_geo` (phys +1) ; onglet +1, onglet en U −1, couple extérieur 64:64 −1 : l'aiguille tube_neptune tourne aussi en phys +1 (horaire vu de face, φ = −λ). HYPOTHÈSE : le côté du sommet de chaque conique (« reglage ») ; la géométrie qui le réalise est contrôlée en Python (scene_model.add_synth, check_geo_sources ; tools/kepler/arch_sense.py). -/
+theorem sens_geo_neptune : ((1) * (-1) * (-64 / 64) : ℚ) * (1) = 1 := by
+  norm_num
+
 /-- Entrée de `moon_L` dans le bloc Lune : 40 → pignon fou 64 → 40 (module 1/2), rapport 1, sens +1, aux entraxes théoriques. -/
 theorem moon_input_moon_L :
     (-(40 : ℚ) / 64) * (-64 / 40) = 1 ∧

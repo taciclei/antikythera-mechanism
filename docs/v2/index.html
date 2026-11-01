@@ -105,7 +105,7 @@ de la machine antique. La reconstruction historique (la « v1 ») reste à la ra
 <div><b>0,26°</b><span>erreur max. de la Lune (v1 : 2,5°)</span></div>
 <div><b>1582–6000</b><span>calendrier grégorien juste chaque année</span></div>
 <div><b>449/452</b><span>éclipses NASA 2001–2100 retrouvées</span></div>
-<div><b>≈ 511</b><span>roues dentées</span></div>
+<div><b>≈ 513</b><span>roues dentées</span></div>
 <div><b>24,2 kg</b><span>caisse de 470 × 360 × 391 mm</span></div>
 </div>
 <h2><span class="n">01</span>Ce qui change</h2>
@@ -410,7 +410,7 @@ toujours d'accord.</p>
 <h2><span class="n">05</span>Les engrenages</h2>
 <p>Les rapports viennent des périodes modernes (JPL, IAU). Ils ont été cherchés exhaustivement et vérifiés en
 <b>fractions exactes</b> :</p>
-<ul class="tight"><li>38 couples approchés et 18 couples exacts ;</li>
+<ul class="tight"><li>38 couples approchés et 19 couples exacts ;</li>
 <li>10 différentiels et 2 mécanismes pas à pas ;</li>
 <li>toutes les dentures entre 10 et 220 ;</li>
 <li><b>les 65 vérifications</b> de <code>trains.py</code> passent.</li></ul>
@@ -947,8 +947,8 @@ des platines intérieures en aluminium : c'est la classe de l'éclipsarium de R�
 <text x="318.0" y="626.0" font-size="11">Couleur : sous-étage (z en mm).</text>
 <text x="318.0" y="644.0" font-size="11">0 collision sur 379 pièces.</text>
 </svg></div><figcaption><b>Les cinq étages, tels que le vérificateur les a placés.</b> 13 trains posés roue par roue par recherche exhaustive, avec leurs pignons fous, leurs reprises 1:1 et leurs tringles. 379 pièces, 0 collision.</figcaption></figure>
-<div class="tbl"><table><thead><tr><th class="">Contrôle</th><th class="num">Résultat</th></tr></thead><tbody><tr><td class="">Pièces modélisées (roues, arbres, couronnes, tringles, avec leur cote z)</td><td class="num">379</td></tr><tr><td class="">Trains placés roue par roue</td><td class="num">13 (échecs : 0)</td></tr><tr><td class="">Collisions</td><td class="num"><b>0</b></td></tr><tr><td class="">Arbres de <code>trains.json</code> qui ont une place</td><td class="num"><b>70 / 70</b></td></tr><tr><td class="">Interfaces déclarées (pièces qui entrent dans un bloc)</td><td class="num">17</td></tr><tr><td class="">Cadrans dans leur face, sans chevauchement</td><td class="num">oui</td></tr><tr><td class="">Roues dentées (trains + renvois)</td><td class="num">≈ 511</td></tr></tbody></table></div>
-<h2><span class="n">07</span>Budget d'erreur (2000–2100)</h2>
+<div class="tbl"><table><thead><tr><th class="">Contrôle</th><th class="num">Résultat</th></tr></thead><tbody><tr><td class="">Pièces modélisées (roues, arbres, couronnes, tringles, avec leur cote z)</td><td class="num">379</td></tr><tr><td class="">Trains placés roue par roue</td><td class="num">13 (échecs : 0)</td></tr><tr><td class="">Collisions</td><td class="num"><b>0</b></td></tr><tr><td class="">Arbres de <code>trains.json</code> qui ont une place</td><td class="num"><b>70 / 70</b></td></tr><tr><td class="">Interfaces déclarées (pièces qui entrent dans un bloc)</td><td class="num">17</td></tr><tr><td class="">Cadrans dans leur face, sans chevauchement</td><td class="num">oui</td></tr><tr><td class="">Roues dentées (trains + renvois)</td><td class="num">≈ 513</td></tr></tbody></table></div>
+<h2><span class="n">07</span>Budget d'erreur (2000–2100) : conception, puis mesure</h2>
 <p>La précision d'une aiguille dépend de trois choses :</p>
 <ul class="tight"><li>la <b>géométrie</b> du modèle : forme de l'orbite, inclinaison, lente dérive des orbites ;</li>
 <li>la <b>physique</b> que Kepler ignore : les planètes s'attirent entre elles ;</li>
@@ -959,17 +959,31 @@ des platines intérieures en aluminium : c'est la classe de l'éclipsarium de R�
 <li><b>Temps sidéral</b> : −0,063 s par siècle.</li>
 <li><b>Équation du temps</b> : 3,1 s au plus.</li>
 <li><b>Éclipses</b> : 449 sur 452, erreur sur γ d'au plus 0,035.</li></ul>
+<p><b>Ce tableau est le budget de la conception</b>, calculé sur les modèles avant tout dessin. Les tours
+de Kepler, dessinées pièce par pièce (<a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/kepler.md">kepler.md</a>),
+le mesurent maintenant (rapport du 2026-10-07). Simulées par leur cinématique exacte, toutes restent sous leur seuil contre le
+modèle képlérien des éphémérides. Contre le ciel réel (JPL DE441), Jupiter, Saturne et Neptune le dépassent (en gras) : c'est la physique hors Kepler, les perturbations entre planètes et le mouvement du Soleil autour du barycentre.</p>
+<div class="tbl"><table><thead><tr><th class="">Aiguille</th><th class="num">Seuil (géométrie × 1,2 + 0,01°)</th><th class="num">Tour dessinée contre le modèle</th><th class="num">Tour dessinée contre DE441</th></tr></thead><tbody><tr><td class="">Soleil</td><td class="num">0,022°</td><td class="num">0,010°</td><td class="num">0,014°</td></tr><tr><td class="">Mercure</td><td class="num">0,322°</td><td class="num">0,252°</td><td class="num">0,249°</td></tr><tr><td class="">Vénus</td><td class="num">0,262°</td><td class="num">0,209°</td><td class="num">0,209°</td></tr><tr><td class="">Mars</td><td class="num">0,298°</td><td class="num">0,273°</td><td class="num">0,247°</td></tr><tr><td class="">Jupiter</td><td class="num">0,094°</td><td class="num">0,073°</td><td class="num"><b>0,163°</b></td></tr><tr><td class="">Saturne</td><td class="num">0,106°</td><td class="num">0,077°</td><td class="num"><b>0,256°</b></td></tr><tr><td class="">Uranus</td><td class="num">0,070°</td><td class="num">0,046°</td><td class="num">0,058°</td></tr><tr><td class="">Neptune</td><td class="num">0,034°</td><td class="num">0,023°</td><td class="num"><b>0,045°</b></td></tr></tbody></table></div>
+<p>Ces chiffres supposent des paliers parfaits. Dans le métal, le basculement des arbres dans leurs paliers
+et les jeux pourraient ajouter, parmi les tours qui passent tous les contrôles, jusqu'à
+1,3° (Mars, sortie géocentrique) (estimations hors verdict). Tenir le budget demandera des
+ajustements de quelques microns ou un rattrapage de jeu par ressort : la décision reste ouverte.</p>
 <h2><span class="n">08</span>Ce qui n'est pas encore prouvé</h2>
 <ul class="tight">
-<li><b>Les blocs-mécanismes sont des enveloppes estimées.</b> C'est le cas de la cascade lunaire, du calendrier, du
-bloc du temps, de la boîte de Laplace et des unités de Kepler. Leur intérieur sera dessiné pièce par pièce en 3D.</li>
+<li><b>Les autres blocs-mécanismes sont des enveloppes estimées.</b> C'est le cas de la cascade lunaire, du
+calendrier, du bloc du temps et de la boîte de Laplace. Leur intérieur sera dessiné pièce par pièce en 3D, comme
+l'ont été les tours de Kepler.</li>
+<li><b>Les tours de Kepler sont dessinées, vérifiées et construites dans la maquette.</b> Leurs 327 pièces
+sont vérifiées par <code>tools/kepler/verify.py</code> : lois exactes, éphémérides, contacts, interférences, fabrication
+et, depuis le 2026-10-07, tenue mécanique des paliers. Les 8 tours passent tous ces contrôles ; elles sont construites dans la maquette 3D, sans collision (§ 09). Les contrôles d'éphémérides supposent des paliers parfaits ; contre le ciel réel (DE441), les
+tours restent à 0,26° au plus.</li>
 <li><b>Le jeu des engrenages.</b> Les renvois en aval d'un suiveur laissent environ 0,82° de
 flottement, chaque fois qu'une sortie change de sens : une planète qui rétrograde, l'équation du temps, la coulisse
 d'éclipse. Des roues anti-jeu à ciseaux sont donc prévues sur toute cette chaîne.</li>
 <li><b>La dynamique n'est pas calculée</b> : efforts, frottements, flexion des tringles. L'effort de manivelle se
 mesurera sur prototype.</li>
-<li><b>Les pièces les plus fines.</b> L'épicyclet de Mars mesure 0,087 mm : il faut une bague excentrique réglable ou
-l'électroérosion.</li>
+<li><b>Les pièces les plus fines.</b> L'épicyclet de Mars mesure 0,084 mm dans la tour dessinée : il faut une bague
+excentrique réglable ou l'électroérosion.</li>
 <li><b>Les phénomènes hors de portée</b> : la bande de centralité d'une éclipse, l'écart ΔT entre temps terrestre et
 rotation de la Terre, les grandes inégalités de Jupiter et Saturne au-delà de quelques siècles.</li>
 </ul>
@@ -1009,15 +1023,25 @@ est au § 1 de <a href="https://github.com/taciclei/antikythera-mechanism/blob/m
 </ul>
 <p><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/review3.md">Lire la troisième revue</a>.</p>
 <h2><span class="n">09</span>La machine en 3D</h2>
-<p>La maquette Blender suit l'architecture vérifiée, pièce par pièce :</p>
+<p>La maquette Blender suit l'architecture vérifiée, pièce par pièce. Depuis la phase K2 (2026-10-08), les huit
+tours de Kepler y sont construites avec leurs vraies pièces, à la place de 15 blocs.</p>
 <ul class="tight">
-<li>415 pièces de mécanique, dont 153 roues droites à dents vraies (développante de 30°, jeu de 0,03 mm),
-72 coniques, 19 couronnes, 40 tringles et 6 platines percées ;</li>
-<li>28 blocs translucides et étiquetés pour les mécanismes encore à dessiner ;</li>
+<li>392 pièces de mécanique hors tours, dont 145 roues droites à dents vraies (développante de 30°, jeu de
+0,03 mm), 72 coniques, 19 couronnes, 40 tringles et 6 platines percées ;</li>
+<li>327 pièces des tours de Kepler (54 roues, bras rainurés, manivelles, suiveurs, disques d'Oldham, paliers),
+animées par leur loi exacte ;</li>
+<li>13 blocs translucides et étiquetés pour les mécanismes encore à dessiner ;</li>
 <li>les trois faces, la caisse et la manivelle.</li></ul>
-<p><b>Contrôle d'interférence</b> : 133 contacts d'engrenage, chacun vérifié à 24 instants d'un tour, sans aucun
-recouvrement ; 183 paires de pièces voisines, sans collision. Chaque pièce tourne au taux exact de
-<code>trains.json</code> ; les aiguilles suivent des éphémérides à moins de 0,4° de JPL Horizons sur 2000–2100.</p>
+<p><b>Contrôle d'interférence</b> : 162 contacts d'engrenage (96 couples droits, dont ceux des tours, et 66
+contacts couronne/conique), chacun vérifié à 24 instants d'un tour, sans aucun recouvrement ; 557 paires de pièces
+voisines, sans collision. Les tours sont en plus contrôlées sur une grille de positions planète × Terre : 61 états
+(7 × 7 et 12 instants de 2026), 16 324 paires, aucune collision ; une grille plus fine (20 × 20 et 52 instants,
+171 364 tests) n'en trouve pas non plus. Chaque pièce tourne au taux exact de <code>trains.json</code>.
+<b>Les aiguilles des sept planètes et du Soleil sont menées par les tours</b>, par la vraie chaîne
+<code>geo_&lt;p&gt;</code> et le carrousel ; les bras de l'orrery suivent la sortie héliocentrique. Elles montrent donc
+la sortie de la machine : à 0,26° au plus de JPL Horizons (DE441) sur 2000–2100, et sur 2026 à 0,20° au
+plus des éphémérides képlériennes de <code>ephem.py</code> (Mercure). L'aiguille de la Lune suit encore
+<code>ephem.py</code> : 0,352° au plus de la formule de l'Almanach, à toutes les phases.</p>
 <div class="shots">
 <figure><img src="img/front.jpg" alt="Face avant de la maquette : grand cadran du ciel, dix aiguilles, quatre petits cadrans" loading="lazy"><figcaption><b>Face avant</b>, le 4 octobre 2026.</figcaption></figure>
 <figure><img src="img/back.jpg" alt="Face arrière : cadran des éclipses, calendrier grégorien, Saros" loading="lazy"><figcaption><b>Face arrière</b>, vue de dos.</figcaption></figure>
@@ -1025,19 +1049,20 @@ recouvrement ; 183 paires de pièces voisines, sans collision. Chaque pièce tou
 <figure><img src="img/lid.jpg" alt="Le couvercle vu d'en haut : orbites et planètes" loading="lazy"><figcaption><b>Le couvercle</b>, vu d'en haut.</figcaption></figure>
 </div>
 <figure><img src="img/etages.jpg" alt="Les cinq étages vus de face, puis l'intérieur sans la caisse" loading="lazy"><figcaption><b>Les cinq
-étages</b> (E5 à E1), vus de face, puis l'intérieur sans la caisse ni les cadrans avant. Les blocs translucides sont
-les mécanismes encore à dessiner.</figcaption></figure>
+étages</b> (E5 à E1), vus de face, puis l'intérieur sans la caisse ni les cadrans avant. Les tours de Kepler sont aux
+étages E2 à E4 ; les blocs translucides sont les mécanismes encore à dessiner.</figcaption></figure>
 <figure><video src="img/annee.mp4" controls muted loop playsinline preload="metadata" poster="img/front34.jpg"></video><figcaption><b>Une année en 15 secondes</b> (2026, un jour toutes les deux images) : les aiguilles, l'orrery et les cadrans tournent aux vitesses exactes.</figcaption></figure>
-<p><b>Preuves Lean 4</b> : 249 théorèmes. 201 sont générés depuis <code>trains.json</code> et
+<p><b>Preuves Lean 4</b> : 256 théorèmes. 208 sont générés depuis <code>trains.json</code> et
 <code>architecture.json</code> (rapports, vitesses, identités, architecture) ; 48 sont écrits à la main pour les
 mécanismes non linéaires (identité du module vectoriel, ellipse à deux bras, équation de Kepler et son résolveur,
 équant, accouplement d'Oldham, joint de Hooke). Ils sont compilés sans avertissement et audités : ils ne reposent que sur les
 trois axiomes standard. Voir <a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/blender/README.md">la maquette et les preuves</a>.</p>
-<h2><span class="n">10</span>Les fichiers</h2><ul class="tight"><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/mechanisms.md"><code>v2/research/mechanisms.md</code></a> : la meilleure réalisation de chaque sous-système, chiffrée</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/precedents.md"><code>v2/research/precedents.md</code></a> : les machines qui l'ont déjà fait : Strasbourg, Olsen, Hahn…</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/constants.md"><code>v2/research/constants.md</code></a> : les constantes modernes et leurs sources</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/spec/trains.json"><code>v2/spec/trains.json</code></a> : les 70 arbres et leurs rapports exacts</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/trains.md"><code>v2/study/trains.md</code></a> : l'étude des trains d'engrenages</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/spec/architecture.json"><code>v2/spec/architecture.json</code></a> : l'architecture vérifiée (positions, étages, renvois)</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/architecture.md"><code>v2/study/architecture.md</code></a> : l'architecture expliquée</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/blender/README.md"><code>v2/blender/README.md</code></a> : la maquette 3D, ses contrôles et les preuves Lean</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/lean/"><code>v2/lean/</code></a> : les 249 théorèmes Lean 4 de la v2</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/tools/"><code>v2/tools/</code></a> : les scripts qui produisent et vérifient tout</li></ul>
+<h2><span class="n">10</span>Les fichiers</h2><ul class="tight"><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/mechanisms.md"><code>v2/research/mechanisms.md</code></a> : la meilleure réalisation de chaque sous-système, chiffrée</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/precedents.md"><code>v2/research/precedents.md</code></a> : les machines qui l'ont déjà fait : Strasbourg, Olsen, Hahn…</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/research/constants.md"><code>v2/research/constants.md</code></a> : les constantes modernes et leurs sources</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/spec/trains.json"><code>v2/spec/trains.json</code></a> : les 70 arbres et leurs rapports exacts</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/trains.md"><code>v2/study/trains.md</code></a> : l'étude des trains d'engrenages</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/spec/architecture.json"><code>v2/spec/architecture.json</code></a> : l'architecture vérifiée (positions, étages, renvois)</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/architecture.md"><code>v2/study/architecture.md</code></a> : l'architecture expliquée</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/spec/kepler.json"><code>v2/spec/kepler.json</code></a> : les tours de Kepler, pièce par pièce</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/study/kepler.md"><code>v2/study/kepler.md</code></a> : les tours de Kepler expliquées, et leurs contrôles</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/blender/README.md"><code>v2/blender/README.md</code></a> : la maquette 3D, ses contrôles et les preuves Lean</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/lean/"><code>v2/lean/</code></a> : les 256 théorèmes Lean 4 de la v2</li><li><a href="https://github.com/taciclei/antikythera-mechanism/blob/main/v2/tools/"><code>v2/tools/</code></a> : les scripts qui produisent et vérifient tout</li></ul>
 <h2><span class="n">11</span>La suite</h2>
-<ol class="tight"><li><b>Dessiner l'intérieur des blocs</b> pièce par pièce : unités de Kepler, modules vectoriels,
-cascade de la Lune, bloc du temps, calendrier, boîte de Laplace.</li>
-<li><b>Prolonger les preuves Lean</b> aux mécanismes non linéaires (identité du module vectoriel, joint de Hooke).</li>
+<ol class="tight"><li><b>Tenir le budget des tours de Kepler dans le métal</b> : décider entre ajustements de quelques
+microns et rattrapage de jeu (suiveurs rappelés par ressort).</li>
+<li><b>Dessiner l'intérieur des autres blocs</b> pièce par pièce : cascade de la Lune, bloc du temps, calendrier,
+boîte de Laplace.</li>
 <li><b>Un prototype</b>, pour mesurer l'effort de manivelle et le jeu réel.</li></ol>
 <footer>Page générée par <code>v2/tools/build_etude.py</code> à partir des fichiers vérifiés du dépôt.
 Anticythère 2.0 est une évolution moderne, pas une reconstruction historique. ·

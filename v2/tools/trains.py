@@ -533,8 +533,14 @@ def build(C: dict) -> tuple[list[dict], dict]:
         src = 'earth_true' if p == 'earth' else f'{p}_true'
         put(train(f'orrery_{p}', src, [(40, 40, 'bevel')], 1, 'orrery',
                   f'Orrery : tube de {PLANET_FR[p]} (renvoi d’angle 1:1 vers le couvercle)', exact=True))
-    put(train('mars_epicyclet', 'mars_L', [(60, 20)], 1, 'planets',
-              'Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1)', exact=True))
+    # Couple 3:1 réverté sur l'arbre fixe B_E de la tour de Mars (tools/kepler/tower_mars.py, study/kepler.md § 10) :
+    # la sortie revient coaxiale à L (tube E dans le nid de l'axe) et tourne dans le MÊME sens que L (deux
+    # engrènements) : l'épicyclet est un angle absolu, 3L − 2ϖ, et le signe opposé est pire que l'équant seul.
+    # Un étage unique 60:20 sortirait à 20 mm de l'axe en sens inverse ; le ramener sur l'axe à rapport 1 demande
+    # un couple 40:40 dont la roue sur B_E atteint r 30,5 > 28 (bloc uak). longitude=True impose phys = +1.
+    put(train('mars_epicyclet', 'mars_L', [(48, 16), (32, 32)], 1, 'planets',
+              'Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1 réverté, coaxial à L)',
+              exact=True, longitude=True))
     put(unit('mercury_E', [('mercury_L', 1)], 'planets', 'Mercure : arbre de l’anomalie excentrique E (résolveur)',
              'boucle M = E − e sin E : un tour par tour'))
     put(train('mercury_counter_arm', 'mercury_E', [(40, 40, 'bevel')], -1, 'planets',
@@ -1258,6 +1264,20 @@ def write_md(S, T, R, ev, geo, greg, A, L, path: Path):
     pe = ev['precession_ring']
     w(f"| Précession (période) | à 0,5 % près | écart de {fsci(abs(pe['rel_err']) * 100, 1)} % | "
       f"×{fsci(0.005 / abs(pe['rel_err']), 1)} |")
+    w('')
+    w('> **Changements du 2026-10-07** (intégration des tours de Kepler, `study/kepler.md`) :')
+    w('> - **Une seule référence de longitude moyenne**, décidée par le propriétaire du projet : `tools/ephem.py` '
+      'prend désormais pour L₀ et n le même ajustement DE441 2000–2100 que les cibles des trains '
+      '(`constants.json`, `horizons_DE441_fit_2000_2100`). Le contrôle « machine contre éphémérides » ne mesure plus '
+      'que les erreurs de denture et de mécanisme, et non un désaccord entre deux tables. Aucune denture ni aucune cible '
+      'de ce document n’a changé pour autant.')
+    w('> - **Épicyclet de Mars** (`mars_epicyclet`) : le couple 60:20 (phys −1) devient le couple réverté '
+      '48:16 · 32:32 sur l’arbre fixe B_E de la tour, rapport 3 inchangé, sortie coaxiale à L et **phys +1** : '
+      'l’épicyclet est un angle absolu, 3L − 2ϖ, qui doit tourner dans le sens de L. Un couple exact de plus '
+      '(19 au lieu de 18), deux roues de plus au total estimé.')
+    w('> - **Sens des sorties géocentriques** : `<p>_geo` est inchangé (phys +1). L’erreur était dans l’architecture, '
+      'dont le renvoi conique `geo_<p>` gardait le sens au lieu de l’inverser ; elle est corrigée côté carrousel '
+      '(`study/architecture.md` § 8).')
     w('')
     w('---')
     w('')

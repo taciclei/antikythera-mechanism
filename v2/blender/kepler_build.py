@@ -19,7 +19,9 @@ par sys.path (paquet `<dossier>.motion` s'il a un __init__.py, sinon modules `mo
   l'origine de la tour (positions clés petites, donc précises en float32) ; origine au pivot, z au milieu de [z0, z1] ;
   pose de repos = pose au 2026-01-01 ; matériau selon `kind` ;
 - roue de la scène engrenée par une roue Kepler à pivot fixe : menée (motion « kepler », kepler_follow = id de la
-  menante, θ = follow_ratio · θ_menante + follow_offset ; phase : une dent dans un creux sur la ligne des centres).
+  menante, angle = follow_ratio · θ_menante + follow_offset ; phase : une dent dans un creux sur la ligne des centres,
+  au plus près du calage de scene.json) ; ses pièces coaxiales de même loi suivent (coaxial_followers) ;
+- link_output_chains (après les faces) : la chaîne entière de chaque sortie suit la tour (law_followers).
 """
 import copy
 import importlib
@@ -92,6 +94,15 @@ def load_api(tools):
         f = os.path.abspath(getattr(sys.modules[n], '__file__', None) or os.sep)
         if (n in ('motion', 'frame') or (pkg and n.split('.')[0] == pkg)) and not f.startswith(tools + os.sep):
             del sys.modules[n]
+    if not pkg:
+        # homonymes : un module de `tools` déjà chargé depuis un autre dossier (ex. blender/parts.py contre un
+        # parts.py de l'API) serait pris à sa place par les `import x` absolus de l'API → erreur explicite
+        own = {fn[:-3] for fn in os.listdir(tools) if fn.endswith('.py')} - {'motion', 'frame'}
+        clash = sorted(n for n in own if n in sys.modules and not os.path.abspath(
+            getattr(sys.modules[n], '__file__', None) or os.sep).startswith(tools + os.sep))
+        if clash:
+            raise ImportError('API Kepler : module(s) %s déjà chargé(s) depuis un autre dossier (homonymes de %s)'
+                              % (', '.join(clash), tools))
     names = ['%s.motion' % pkg, '%s.frame' % pkg] if pkg else ['motion', 'frame']
     motion = importlib.import_module(names[0])
     try:
@@ -238,8 +249,10 @@ def gear_bore(part, kindex, sindex):
     """Alésage d'une roue : gear.bore, sinon trou rond centré de ses formes, sinon plus gros support coaxial lié
     (cercle centré d'une pièce Kepler de même pivot, ou pièce de scene.json de même centre) + 0,05 ; sinon None."""
     g = part.get('gear') or {}
-    if g.get('bore') is not None:
+    if g.get('bore') is not None and float(g['bore']) > 0.0:     # 0 ou négatif : roue pleine (pas de trou)
         return float(g['bore'])
+    if g.get('bore') is not None:
+        return None
     r = KG.centered_hole_radius(part.get('shapes'))
     if r is not None:
         return r
@@ -272,7 +285,8 @@ def build_one(part, coll, mats, api, j0, kindex, sindex, root):
         raise ValueError('nom d\'objet déjà pris : %s' % name)
     g = part.get('gear') if part.get('kind') == 'gear' else None
     if g:
-        me, info = KG.gear_mesh('K_' + name, g, z1 - z0, gear_bore(part, kindex, sindex))
+        extra = (part.get('shapes') or [])[1:] if g.get('extra_shapes') else []   # bras d'une roue d'une pièce
+        me, info = KG.gear_mesh('K_' + name, g, z1 - z0, gear_bore(part, kindex, sindex), extra)
     else:
         me, info = KG.shapes_mesh('K_' + name, part.get('shapes'), z1 - z0)
     ob = bpy.data.objects.new(name, me)
@@ -326,12 +340,173 @@ def setup_followers(kparts, kindex, api, j0, sindex=None):
             gamma = math.atan2(sy - cs[0][1], sx - cs[0][0])
             k, ps = zg / zs, TWO_PI / zs
             off = (gamma + math.pi + k * gamma - ps / 2.0) % ps
-            ob['motion'], ob['kepler_follow'] = 'kepler', str(part['id'])
-            ob['follow_ratio'], ob['follow_offset'] = -k, off
-            ob.rotation_euler[2] = (-k * rest_pose(part, api, j0)[2] + off + math.pi) % TWO_PI - math.pi
+            # calage : parmi les positions qui engrènent (off + n·pas de la menée), celle qui est la plus proche
+            # de l'angle que scene.json donnait à la menée au 2026-01-01 (écart ≤ un demi-pas)
+            import animate
+            want = animate.expected_angle_props(animate.motion_props(ob), j0)
+            if want is not None:
+                d = (want - (-k * rest_pose(part, api, j0)[2] + off) + math.pi) % TWO_PI - math.pi
+                off += round(d / ps) * ps
+            ob['law_motion'] = str(ob.get('motion', ''))
+            _make_follower(ob, part['id'], -k, off, rest_pose(part, api, j0)[2])
             out.append({'id': mid, 'leader': part['id'], 'ratio': -k, 'offset': off,
                         'center_distance_err_mm': abs(math.dist((sx, sy), cs[0]) - m * (zg + zs) / 2.0)})
+            out += coaxial_followers(mid, part['id'], -k, off, sindex, warn, rest_pose(part, api, j0)[2])
     return out, warn
+
+
+def _set_rest_angle(ob, angle):
+    """Pose de repos d'une pièce menée : angle autour de son axe, sur son canal (animate.drive_channel, sans créer
+    de pivot ; un objet qui en aura un reçoit sa pose aux images clés)."""
+    import animate
+    tgt, sign, idx = animate.drive_channel(ob, create=False)
+    if tgt is not None:
+        tgt.rotation_euler[idx] = (sign * angle + math.pi) % TWO_PI - math.pi
+
+
+def _make_follower(ob, leader, ratio, off, th_rest):
+    """Pièce menée par une pièce Kepler : angle autour de son axe = ratio · θ_menante + off (convention de
+    « ephem: » : animate.bake_kepler l'applique sur le canal de drive_channel, signe compris)."""
+    ob['motion'], ob['kepler_follow'] = 'kepler', str(leader)
+    ob['follow_ratio'], ob['follow_offset'] = float(ratio), float(off)
+    _set_rest_angle(ob, ratio * th_rest + off)
+
+
+def coaxial_followers(mid, leader, ratio, off, sindex, warn, th_rest=0.0):
+    """Pièces de scene.json calées sur le même arbre que la roue menée `mid` (même centre, même loi « ephem: » ;
+    liées à `mid` ou synthétisées sur elle, d'axe +z ou couchées comme la conique d'onglet sur sa tringle) : elles
+    suivent la même loi Kepler, sinon deux pièces solidaires dériveraient l'une par rapport à l'autre (jusqu'à
+    0,45° sur 2026 pour Mercure) et la paire d'onglet se recouvrirait.
+
+    Loi de scene.json : angle = scale·v + phase autour de l'axe ; avec la valeur v déduite de la roue menée (axe
+    +z) : angle_s = (scale_s/scale_m)·(angle_m − phase_m) + phase_s."""
+    sm = (sindex or {}).get(mid)
+    if not sm:
+        return []
+    if [float(a) for a in (sm.get('axis') or [0, 0, 1])] != [0.0, 0.0, 1.0]:
+        warn.append('%s : roue menée d\'axe non +z, pièces coaxiales laissées sur leur loi éphémérides' % mid)
+        return []
+    out = []
+    for sid, s in sindex.items():
+        if sid == mid or s.get('motion') != sm.get('motion') or not str(s.get('motion', '')).startswith('ephem:'):
+            continue
+        tied = s.get('support') == mid or sid in (sm.get('links') or []) or mid in (s.get('links') or [])
+        same_c = s.get('c') is not None and math.dist(s['c'][:2], sm['c'][:2]) < 1e-6
+        if not (tied and same_c):
+            continue
+        ob = bpy.data.objects.get(P.obj_name(sid))
+        if ob is None or ob.get('kepler'):
+            continue
+        ob['law_motion'] = str(s.get('motion'))
+        k = float(s.get('scale', 1.0)) / float(sm.get('scale', 1.0))
+        r_s, o_s = ratio * k, k * (off - float(sm.get('phase', 0.0))) + float(s.get('phase', 0.0))
+        _make_follower(ob, leader, r_s, o_s, th_rest)
+        out.append({'id': sid, 'leader': leader, 'ratio': r_s, 'offset': o_s, 'coaxial_with': mid})
+    return out
+
+
+def law_followers(spec, kparts, api, j0, followers, warn, sindex=None, days=366):
+    """Toute la chaîne d'une sortie de tour suit la tour (sortie géocentrique → geo_<p>, carrousel, aiguille ;
+    Soleil ; orrery héliocentrique → tringle et bras du couvercle).
+
+    Référence d'une loi « ephem:K » : une pièce de scène de loi K liée à une pièce Kepler P, soit par une liaison
+    « fixed » (arch_links : la pièce tourne avec P, calage pris au 2026-01-01 sur l'éphéméride), soit menée par P
+    (roue ou pièce coaxiale déjà suiveuse). Son angle vaut a·θ_P + b, d'où v(j) = (a·θ_P + b − phase_i)/scale_i, et
+    tout objet de loi K (pièces de scène et faces : aiguilles, cadrans, bras de l'orrery) prend
+    angle = scale·v + phase. Les écarts relatifs entre pièces d'une même loi sont ceux de scene.json : les
+    engrènements restent calés. Renvoie, par loi, l'écart de v à l'éphéméride sur `days` jours (degrés)."""
+    import animate
+    import numpy as np
+    eph = animate.ephem_module()
+    kindex = {p['id']: p for p in kparts}
+    refs = {}                                      # loi K → (pièce P, objet i, a, b, origine)
+    links = [al for tw in spec['towers'].values() for al in (tw.get('arch_links') or [])]
+    for al in links:
+        part = kindex.get(al.get('part'))
+        if part is None or al.get('type') != 'fixed':
+            continue
+        ob = bpy.data.objects.get(P.obj_name(al['item']))
+        m = str(ob.get('motion', '')) if ob is not None else ''
+        if not m.startswith('ephem:') or m in refs:
+            continue
+        ax = animate.motion_props(ob)['axis']
+        if abs(ax[0]) > 1e-9 or abs(ax[1]) > 1e-9:
+            warn.append('%s : liaison fixe avec %s d\'axe non ±z, ignorée' % (part['id'], al['item']))
+            continue
+        sgn = 1.0 if ax[2] > 0 else -1.0
+        th0 = rest_pose(part, api, j0)[2]
+        b = animate.expected_angle_props(animate.motion_props(ob), j0) - sgn * th0
+        refs[m] = (part, ob, sgn, b, 'fixed')
+    for f in followers:
+        ob = bpy.data.objects.get(P.obj_name(f['id']))
+        lead = kindex.get(f['leader'])
+        if ob is None or lead is None:
+            continue
+        m = str(ob.get('law_motion', ''))
+        if m.startswith('ephem:') and m not in refs:
+            refs[m] = (lead, ob, float(f['ratio']), float(f['offset']), 'menée')
+    out = {}
+    jj = j0 + np.arange(days, dtype=float)
+    outputs = getattr(api.motion, 'outputs', None)
+    scene_names = {P.obj_name(i) for i in (sindex or {})}
+    for m, (part, ref, a, b, how) in sorted(refs.items(), key=lambda kv: kv[0]):
+        key = m[6:]
+        pi_ = animate.motion_props(ref)
+        si, phi = pi_['scale'], pi_['phase']
+        tw = str(part['tower'])
+        states = [api.state_from_jours(tw, float(j)) for j in jj]
+        th = np.unwrap([api.pose(part, st)[2] for st in states])
+        v_mech = (a * th + b - phi) / si                    # valeur portée par la chaîne mécanique
+        v_e = np.unwrap(np.asarray(eph.values(key, jj), float))
+        okey = 'geo' if key.startswith('lambda_geo_') else 'sun' if key == 'lambda_sun' else (
+            'helio' if key.startswith('helio_') else None)
+        u = None
+        if outputs is not None and okey is not None:
+            try:
+                u = np.unwrap([outputs(tw, st)[okey] for st in states])   # longitude de la machine (rad)
+            except Exception as e:  # noqa: BLE001
+                warn.append('%s : sortie %s de la tour %s illisible (%r)' % (key, okey, tw, e))
+        # calage d'un objet libre de l'être (liaison « fixed » : toute la chaîne ; chaîne menée : seuls les objets
+        # hors scene.json, aiguilles et bras de l'orrery, serrés sur leur arbre) : sur la sortie de la machine au
+        # 2026-01-01 (sinon sur l'éphéméride)
+        cal = float((u if u is not None else v_e)[0] - v_mech[0])
+        th0 = rest_pose(part, api, j0)[2]
+        objs, freed = [], []
+        for ob in bpy.data.objects:
+            if str(ob.get('motion', '')) != m or ob.get('kepler'):
+                continue
+            po = animate.motion_props(ob)
+            k = po['scale'] / si
+            free = how == 'fixed' or ob.name not in scene_names
+            c = cal if free else 0.0
+            _make_follower(ob, part['id'], k * a, k * (b - phi) + po['scale'] * c + po['phase'], th0)
+            ob['law_motion'] = m
+            (freed if free and how != 'fixed' else objs).append(ob.name)
+        v_show = v_mech + cal
+        dev = np.degrees((v_show - v_e + np.pi) % (2 * np.pi) - np.pi)
+        row = {'leader': part['id'], 'reference': ref.name, 'via': how, 'objects': sorted(objs),
+               'max_abs_dev_deg_2026': round(float(np.abs(dev).max()), 5),
+               'drift_deg_2026': round(float(dev.max() - dev.min()), 5)}
+        if freed:
+            row['calibrated_objects'] = sorted(freed)
+        if how != 'fixed':
+            row['mech_offset_deg'] = round(float(np.degrees(-cal)), 4)
+        if u is not None:
+            du = np.degrees((v_mech + cal - u + np.pi) % (2 * np.pi) - np.pi)
+            row['vs_machine_output_max_deg'] = round(float(np.abs(du).max()), 6)
+        out[key] = row
+    return out
+
+
+def link_output_chains(spec, motion_api, krep, sindex=None, j0=None):
+    """Après les faces (aiguilles, orrery) : chaînes des sorties menées par les tours (law_followers) ; complète
+    le rapport de build_kepler (clés « law_followers », « warnings »)."""
+    if j0 is None:
+        import animate
+        j0 = animate.jours_from_date(*START)
+    krep['law_followers'] = law_followers(spec, kepler_parts(spec), motion_api, j0, krep['followers'],
+                                          krep['warnings'], sindex)
+    return krep['law_followers']
 
 
 def build_kepler(spec, colls, mats, motion_api, scene_index=None, j0=None):
@@ -362,4 +537,5 @@ def build_kepler(spec, colls, mats, motion_api, scene_index=None, j0=None):
     for o in objs:
         kinds[o['kind']] = kinds.get(o['kind'], 0) + 1
     return objs, {'parts': len(objs), 'towers': towers, 'kinds': kinds, 'failures': fails,
-                  'unions': sum(1 for o in objs if o.get('union')), 'followers': followers, 'warnings': warns}
+                  'unions': sum(1 for o in objs if o.get('union')), 'followers': followers,
+                  'warnings': warns}

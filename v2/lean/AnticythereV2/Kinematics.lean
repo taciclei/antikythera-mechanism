@@ -75,7 +75,7 @@ inductive Shaft where
   | orrery_saturn -- train : Orrery : tube de Saturne (renvoi d’angle 1:1 vers le couvercle)
   | orrery_uranus -- train : Orrery : tube de Uranus (renvoi d’angle 1:1 vers le couvercle)
   | orrery_neptune -- train : Orrery : tube de Neptune (renvoi d’angle 1:1 vers le couvercle)
-  | mars_epicyclet -- train : Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1)
+  | mars_epicyclet -- train : Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1 réverté, coaxial à L)
   | mercury_E -- unit : Mercure : arbre de l’anomalie excentrique E (résolveur)
   | mercury_counter_arm -- train : Mercure : bras (a − b)/2 à l’angle ϖ − E (inverseur conique coaxial 1:1)
   | annual_eq -- diff : Lune : moteur de l’équation annuelle (3/31)(λ☉ vrai − λ☉ moyen) (vitesse moyenne nulle)
@@ -200,8 +200,8 @@ structure Kinematics (ω : Shaft → ℚ) : Prop where
   orrery_uranus : 40 * ω .orrery_uranus = 40 * ω .uranus_true
   /-- `orrery_neptune` : Orrery : tube de Neptune (renvoi d’angle 1:1 vers le couvercle). Train 40:40 (conique) depuis `neptune_true`, signe +1 : Π menées · ω orrery_neptune = signe · Π menantes · ω neptune_true. -/
   orrery_neptune : 40 * ω .orrery_neptune = 40 * ω .neptune_true
-  /-- `mars_epicyclet` : Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1). Train 60:20 (ext) depuis `mars_L`, signe +1 : Π menées · ω mars_epicyclet = signe · Π menantes · ω mars_L. -/
-  mars_epicyclet : 20 * ω .mars_epicyclet = 60 * ω .mars_L
+  /-- `mars_epicyclet` : Mars : épicyclet correcteur (angle absolu 3L − 2ϖ, ϖ figé : couple 3:1 réverté, coaxial à L). Train 48:16 (ext) · 32:32 (ext) depuis `mars_L`, signe +1 : Π menées · ω mars_epicyclet = signe · Π menantes · ω mars_L. -/
+  mars_epicyclet : 16 * 32 * ω .mars_epicyclet = 48 * 32 * ω .mars_L
   /-- `mercury_E` : Mercure : arbre de l’anomalie excentrique E (résolveur). Unité non linéaire (boucle M = E − e sin E : un tour par tour) : un tour de sortie par tour d'entrée, donc égalité des vitesses MOYENNES. -/
   mercury_E : ω .mercury_E = ω .mercury_L
   /-- `mercury_counter_arm` : Mercure : bras (a − b)/2 à l’angle ϖ − E (inverseur conique coaxial 1:1). Train 40:40 (conique) depuis `mercury_E`, signe -1 : Π menées · ω mercury_counter_arm = signe · Π menantes · ω mercury_E. -/
@@ -420,7 +420,7 @@ theorem determined (ω : Shaft → ℚ) (h : Kinematics ω) : ∀ x, ω x = ω .
   have h_orrery_neptune : ω .orrery_neptune = ω .J * (6479 / 390041568) := by
     linear_combination (1 / 40 : ℚ) * h.orrery_neptune + (1 : ℚ) * h_neptune_true
   have h_mars_epicyclet : ω .mars_epicyclet = ω .J * (2342453 / 536405760) := by
-    linear_combination (1 / 20 : ℚ) * h.mars_epicyclet + (3 : ℚ) * h_mars_L
+    linear_combination (1 / 512 : ℚ) * h.mars_epicyclet + (3 : ℚ) * h_mars_L
   have h_mercury_E : ω .mercury_E = ω .J * (102638 / 9028989) := by
     linear_combination h.mercury_E + (1 : ℚ) * h_mercury_L
   have h_mercury_counter_arm : ω .mercury_counter_arm = ω .J * (-102638 / 9028989) := by

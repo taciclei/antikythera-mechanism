@@ -178,7 +178,12 @@ def carousel(sources, placed, routes=()):
                 lv = TUBE_ORDER.index(nm)
                 zl = (pz[0] + lv * lev_h, pz[0] + (lv + 1) * lev_h)
                 own = [f"car_{nm}", f"car_{nm}#roue", f"car_{nm}#mitre", f"tube_{nm}"]
-                its += [P.cyl(f"car_{nm}", c, L.ARBOR_R, (L.mid("E1", "T1"), zl[1]), links=own),
+                # montage en U des renvois geo_<p> (tableau des sens, réglage « côté d'engrènement d'une conique ») :
+                # l'arbre du carrousel descend sous le sommet de la tringle et y porte sa conique ; le renvoi
+                # con → con inverse alors le sens, et geo_<p>#z0 tourne comme l'aiguille et la collerette de la tour
+                # (trains.json <p>_geo). Lune vraie et nœud (blocs non dessinés) gardent le montage en Z.
+                z_car = z_t1[0] if nm in L.TOWER_ORDER else L.mid("E1", "T1")
+                its += [P.cyl(f"car_{nm}", c, L.ARBOR_R, (z_car, zl[1]), links=own),
                         P.cyl(f"car_{nm}#mitre", c, L.MITRE_R, z_t1, links=own, wheel="renvoi"),
                         P.cyl(f"car_{nm}#roue", c, L.CAROUSEL_WHEEL_R, zl, links=own, wheel="renvoi"),
                         P.cyl(f"tube_{nm}", L.CENTRE, L.CAROUSEL_WHEEL_R, zl, links=own + ["pile", "axe_soleil"],

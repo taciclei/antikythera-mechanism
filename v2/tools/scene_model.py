@@ -16,8 +16,10 @@ Ce que fait ce module :
 - phases : règle de la v1 (build/am/involute.py, mesh_phase) — à jours = 0, une dent de la menée tombe dans un
   creux de la menante ; la dent 0 d'une roue est sur +X local ; même règle, au point de contact, pour les couples
   couronne / pignon couché et les coniques d'onglet (engage_phase, conventions de blender/parts.py) ;
-- sens des renvois (architecture.json, « sens ») : chaque « con » garde le sens ; le pignon d'arrivée d'un renvoi
-  de moyeu est placé du côté de la couronne qui le garde (place_arrival_pin) ;
+- sens des renvois (architecture.json, « sens ») : chaque « con » garde le sens, sauf la conique du carrousel des
+  renvois geo_<p>, montée sous le sommet (montage en U) : z0 tourne comme l'aiguille et la tour ; check_geo_sources
+  compare l'aiguille à trains.json et z0 à la chaîne déclarée dans architecture.json (« chaine », « reglage ») ;
+  le pignon d'arrivée d'un renvoi de moyeu est placé du côté de la couronne qui le garde (place_arrival_pin) ;
 - liens : la sémantique d'arch_geom.linked (même `group`, nom de base « axe_x ») est rendue explicite, et chaque roue
   enfilée sur un arbre, tube ou axe coaxial reçoit `arbor_r` (alésage de parts.py) ; le tube Y est creux (`r_in`).
 """
@@ -478,10 +480,17 @@ def route_drive(it, by_id, renvois, hubs, S, drives):
         if key == "eot":
             return eph(key, 1, base=EOT_SCALE, mean=mean)
         phys = 1
-        if rv.get("car") or (rid.startswith("orr_") and "#prise_axe" not in iid):
-            # couple extérieur final (64:64 du carrousel) ou prise extérieure de l'orrery (pour orr_moon, la prise
-            # est dans le bloc Lune : son arbre z0 tourne déjà comme la roue de prise des planètes) ; ainsi toutes
-            # les tringles de l'orrery tournent de +λ autour de +Y, comme les bras du couvercle (faces_lid)
+        if rid.startswith("geo_") or rid == "lunette":
+            # renvoi geo_<p> monté en U (conique du carrousel sous le sommet) : tout le renvoi tourne comme la
+            # collerette de la tour et l'aiguille (trains.json <p>_geo) ; le 64:64 final inverse, l'arbre du
+            # carrousel tourne à l'envers (assign_drives). La lunette prend la même conique couchée de l'autre
+            # côté (au-dessus du sommet) : elle tourne à l'envers ; son sens se règle à l'entrée du bloc de Laplace
+            phys = S[rv["shaft"]]["phys"] * (-1 if rid == "lunette" else 1)
+        elif rv.get("car") or (rid.startswith("orr_") and "#prise_axe" not in iid):
+            # couple extérieur final (64:64 du carrousel, Lune vraie et nœud montés en Z) ou prise extérieure de
+            # l'orrery (pour orr_moon, la prise est dans le bloc Lune : son arbre z0 tourne déjà comme la roue de
+            # prise des planètes) ; ainsi toutes les tringles de l'orrery tournent de +λ autour de +Y, comme les
+            # bras du couvercle (faces_lid)
             phys = -1
         return eph(key, phys, mean=mean)
     if rid in ("prec_avant", "prec_bas"):
@@ -806,8 +815,12 @@ def refine_wheel(p, it, cls, by_id, hubs):
             sigma = 1 if math.dist(it["c"], rod["p"]) < math.dist(it["c"], rod["q"]) else -1
             p.update(apex=-sigma, apex_point=[it["c"][0], it["c"][1], apex], end=("p" if sigma > 0 else "q"),
                      width=BEVEL_SPAN[1] - BEVEL_SPAN[0], pitch_angle_deg=45.0)
-    elif kind == "bevel":  # conique d'onglet sur l'arbre du carrousel : corps au-dessus du sommet
-        p.update(apex=-1, apex_point=[it["c"][0], it["c"][1], apex], width=BEVEL_SPAN[1] - BEVEL_SPAN[0],
+    elif kind == "bevel":  # conique d'onglet sur l'arbre du carrousel : corps du côté où arrive son arbre
+        # (architecture.carousel : sous le sommet pour les 7 planètes, montage en U ; au-dessus pour la Lune et le
+        # nœud, montage en Z) ; le sens de l'onglet est vérifié dans add_synth
+        arbor = by_id[iid.split("#")[0]]
+        side = 1 if arbor["z"][0] < apex - 1e-6 else -1
+        p.update(apex=side, apex_point=[it["c"][0], it["c"][1], apex], width=BEVEL_SPAN[1] - BEVEL_SPAN[0],
                  pitch_angle_deg=45.0)
     elif iid.endswith("#prise") or iid.endswith("#prise_axe"):
         p["z"] = [it["z"][0], it["z"][0] + 3.0]  # plan de prise au bas de la couche, sous les tringles
@@ -896,6 +909,33 @@ def add_synth(parts, items, by_id):
     for q in new:
         parts[q["id"]] = q
     return [q["id"] for q in new], sorted(loose)
+
+
+def check_geo_sources(parts, S, arch):
+    """Renvois geo_<p> : (1) l'aiguille tube_<p> (sens fixé par assign_drives) tourne dans le sens `phys` de
+    trains.json <p>_geo ; (2) l'arbre du carrousel car_<p> et l'arbre z0 (mené par la collerette de la tour de Kepler)
+    ont le sens qu'on obtient en remontant, depuis l'aiguille, la chaîne déclarée dans architecture.json (« chaine » :
+    chaque « ext » inverse ; une « con » garde le sens, sauf la conique du carrousel montée en U, « reglage »), et non
+    le sens que route_drive leur a donné : un changement de l'un sans l'autre est refusé. Les engrènements
+    intermédiaires (onglets, 64:64) sont vérifiés un à un dans add_synth et check_spur_kinematics."""
+    for p in PLANETS:
+        tube, car, z0 = f"tube_{p}", f"car_{p}", f"geo_{p}#z0"
+        if tube not in parts or z0 not in parts:
+            continue
+        want = S[f"{p}_geo"]["phys"]
+        if parts[tube]["phys"] != want:
+            raise SceneError(f"{tube} : sens {parts[tube]['phys']:+d}, trains.json {p}_geo : {want:+d}")
+        rv = arch_renvoi(arch, f"geo_{p}")
+        chain = rv.get("chaine") or []
+        if chain[-1:] != ["ext"] or any(k not in ("con", "ext") for k in chain):
+            raise SceneError(f"geo_{p} : chaîne {chain} inattendue (con… → ext vers l'aiguille)")
+        u_mount = "montage en U" in (rv.get("reglage") or "")
+        exp_car = -parts[tube]["phys"]                                   # couple extérieur final car → aiguille
+        exp_z0 = exp_car * (-1) ** (chain.count("ext") - 1) * (-1 if u_mount else 1)
+        for pid, exp in ((car, exp_car), (z0, exp_z0)):
+            if pid in parts and parts[pid]["phys"] != exp:
+                raise SceneError(f"{pid} : sens {parts[pid]['phys']:+d}, chaîne déclarée de geo_{p} "
+                                 f"({' → '.join(chain)}{', montage en U' if u_mount else ''}) depuis {tube} : {exp:+d}")
 
 
 def crown_engagements(parts, items, by_id, arch):
@@ -1151,6 +1191,7 @@ def build(arch=None, trains=None):
         p["meshes_with"] = sorted(set(p["meshes_with"]))
     check_spur_kinematics(parts, pairs)
     synth, loose = add_synth(parts, items, by_id)
+    check_geo_sources(parts, S, arch)
     n_crown = crown_engagements(parts, items, by_id, arch)
     n_phase = assign_phases(parts)
     if any(p["meshes_with"] and p.get("engages") for p in parts.values()):
@@ -1210,7 +1251,8 @@ CONVENTIONS = {
              "(+1 vers +Z : pignon au-dessus) ; pitch_z = plan primitif ; pignon couché de 24 centré à 17,2 mm de l'axe",
     "bevel": "conique d'onglet 24 dents m 0,4 (45°) : c et milieu de z = sommet commun du couple (apex_point) ; "
              "apex = côté du sommet le long de l'axe (+1 : sommet côté +axe, corps vers −axe) ; le côté du corps est "
-             "choisi pour garder le sens (chaîne « con ») ; un arbre de chaque côté du sommet reçoit sa conique "
+             "choisi pour garder le sens (chaîne « con »), sauf la conique du carrousel des renvois geo_<p> (corps "
+             "sous le sommet, montage en U : le renvoi inverse, z0 tourne comme l'aiguille) ; un arbre de chaque côté du sommet reçoit sa conique "
              "(« ~z » côté qui garde le sens, « ~z2 » en face) ; pignon couché : z = la couche, largeur 10 m",
     "arrivee": "renvoi de moyeu (lune_Y, j_avant, temps_J, temps_Y) : le pignon couché d'arrivée est du côté de la "
                "couronne qui garde le sens de la source (architecture.json, sens) ; s'il passe au-delà du centre, la "

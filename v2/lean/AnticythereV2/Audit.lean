@@ -18,7 +18,7 @@ réussi signifie donc que chaque théorème est entièrement prouvé et vérifi�
 
 Les théorèmes générés et les théorèmes écrits à la main portent tous une docstring : l'audit compte ceux-là, hors
 projections de la structure `Kinematics` (les lemmes auxiliaires créés automatiquement par Lean n'ont pas de
-docstring), et exige au moins 249 théorèmes : 201 produits par `v2/tools/make_lean_v2.py` et
+docstring), et exige au moins 256 théorèmes : 208 produits par `v2/tools/make_lean_v2.py` et
 48 écrits à la main (`Mechanisms.lean` : 48). Chaque théorème écrit à la main est en outre vérifié par son nom
 (existence, théorème, docstring) ; le générateur en relève la liste ci-dessous.
 -/
@@ -94,7 +94,7 @@ run_cmd do
         thms := thms + 1
         if !env.isProjectionFn name && (← findDocString? env name).isSome then
           documented := documented + 1
-  if documented < 249 then
-    throwError "audit : seulement {documented} théorèmes documentés sur 249 attendus"
-  logInfo m!"audit : {documented} théorèmes documentés (201 générés + {hand.length} écrits à la main ; \
+  if documented < 256 then
+    throwError "audit : seulement {documented} théorèmes documentés sur 256 attendus"
+  logInfo m!"audit : {documented} théorèmes documentés (208 générés + {hand.length} écrits à la main ; \
     {thms} avec projections et lemmes auxiliaires), tous prouvés (axiomes ⊆ propext, Classical.choice, Quot.sound)"

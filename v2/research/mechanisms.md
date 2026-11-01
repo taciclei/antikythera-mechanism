@@ -197,7 +197,7 @@ Erreur géocentrique maximale selon le modèle de Kepler utilisé **dans les mod
   Le **pivot du suiveur se place en O = P1 + s·(C_T − C_p)**, et G − O = s·(planète − Terre) **exactement**.
   Toute l'excentricité des deux orbites tient ainsi dans deux angles de manivelle, déjà fournis par les UAK, et dans la position d'un trou. Aucune plaque ne doit rester parallèle, aucun joint d'Oldham n'est nécessaire.
 - **Le bras 2 est mené par une chaîne 1:1** le long du bras 1 : roue sur un tube au pivot P1, pignon fou sur le bras, roue égale au bout. Une telle chaîne conserve l'angle **absolu**, comme le montage de la Terre dans un orrery classique ou de l'épicycle chez Freeth.
-- **Mars (EQE)** ajoute un bras minuscule à l'angle absolu 3L − 2ϖ, de 0,087 mm à l'échelle choisie, réalisé par une bague excentrique. Il faut aussi raccourcir le bras 1 de e²/4.
+- **Mars (EQE)** ajoute un bras minuscule à l'angle absolu 3L − 2ϖ, de 0,087 mm à l'échelle choisie (0,084 mm dans la tour dessinée, `study/kepler.md` § 10.4), réalisé par une bague excentrique. Il faut aussi raccourcir le bras 1 de e²/4.
 - **Mercure (RK)** a deux bras planète au lieu d'un : (a + b)/2 = 15,83 mm à ϖ + E, et (a − b)/2 = 0,17 mm à ϖ − E. Le pivot est décalé du centre de l'ellipse, à ae.
 - **Sortie héliocentrique.** Pour une planète extérieure, le Soleil du module est le point fixe F = P1 − s·C_p. Un second suiveur pivoté en F et passant par l'extrémité du bras 1 donne la **longitude héliocentrique vraie** pour l'orrery. F et O sont à s·|C_T| l'un de l'autre (0,03–0,4 mm). Les deux suiveurs prennent donc leurs arbres de part et d'autre de la platine, l'un vers l'avant, l'autre vers l'arrière.
 
@@ -237,6 +237,20 @@ Le bras Soleil de Neptune (1,6 mm) et celui d'Uranus (2,4 mm) ont la taille de l
 | Neptune | EQ | 0,001° | 0,014° | 0,004° | **0,02°** | 10″ | 0,025° |
 
 Les colonnes ne s'additionnent pas exactement, car les maxima n'arrivent pas au même instant. La colonne « géométrie totale » est un calcul direct.
+
+**Mesuré sur 2000–2100 contre DE441 (2026-10-07).** La colonne « physique hors Kepler » reprend les erreurs nominales de la table 1 du JPL, établies pour **1800–2050**. Sur 2000–2100, on mesure directement l'écart d'un modèle képlérien à JPL Horizons (DE441, éléments osculateurs, pas de 10 j, `research/sources/horizons/`). Le modèle est `tools/ephem.py` : longitudes moyennes ajustées sur DE441 2000–2100 (les mêmes que les trains), autres éléments et taux séculaires de la table 1, orbites képlériennes résolues exactement. Il ne garde donc que la physique hors Kepler, plus l'imprécision des autres éléments de la table 1. Mesures de `tests/test_ephem.py` ; dernière colonne : tours de Kepler dessinées, simulées par leur cinématique exacte (`machine_vs_de441` de `spec/kepler_report.json`).
+
+| Planète | Physique hors Kepler, JPL table 1 (1800–2050) | Mesuré, héliocentrique (2000–2100) | Mesuré, géocentrique (2000–2100) | Tour dessinée contre DE441, géocentrique |
+|---|---|---|---|---|
+| Mercure | 15″ = 0,004° | 0,009° | 0,012° | 0,249° |
+| Vénus | 20″ = 0,006° | 0,008° | 0,015° | 0,209° |
+| Mars | 40″ = 0,011° | 0,030° | 0,053° | 0,247° |
+| Jupiter | 0,11° | 0,11° | 0,14° | **0,163°** |
+| Saturne | 0,17° | 0,21° | 0,24° (0,17° jusqu'en 2050) | **0,256°** |
+| Uranus | 50″ = 0,014° | 0,036° | 0,038° | 0,058° |
+| Neptune | 10″ = 0,003° | 0,022° | 0,023° | **0,045°** |
+
+Pour Jupiter et Saturne, la mesure confirme l'ordre de grandeur du JPL. Pour Uranus et Neptune, les valeurs nominales sont trop optimistes sur 2000–2100, d'un facteur 2,6 (Uranus) à 8 (Neptune) : l'essentiel vient du mouvement réflexe du Soleil autour du barycentre, qu'une orbite héliocentrique à longitude moyenne barycentrique ne représente pas. En gras : les tours qui dépassent, contre le ciel réel, leur seuil de contrôle (géométrie × 1,2 + 0,01°, `tools/kepler/CONTRACT.md` § 6.2). Contre le modèle képlérien, toutes restent dessous (`study/kepler.md` § 1).
 
 **À transmettre à l'étude des rapports d'engrenages.** Une erreur de longitude moyenne héliocentrique δ devient, au plus près de la Terre, une erreur géocentrique δ·r/Δ :
 - ×3,7 pour Mars (r = 1,38, Δ = 0,37 ua) ;

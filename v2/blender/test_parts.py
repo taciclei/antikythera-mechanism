@@ -356,10 +356,18 @@ class EngageTest(unittest.TestCase):
         for p in si.values():
             sup = [o['r'] for o in P.coaxial_supports(p, si)] if p['kind'] == 'gear' else []
             if sup and max(sup) > P.ARBOR_R + 1e-6 and p.get('mesh') == 'external':
-                o = P.build_part(p, {}, self.mats)
-                self.assertAlmostEqual(o['bore'], max(sup) + P.BORE_CLEAR, places=6)
-                q = dict(p, id=p['id'] + '_copie')                     # pièce hors scène : pas d'index implicite
-                self.assertAlmostEqual(P.build_part(q, {}, self.mats)['bore'], P.ARBOR_R + P.BORE_CLEAR)
+                # un `arbor_r` explicite (prises des tours) court-circuiterait l'index : on l'ôte, dans une copie
+                # de l'index installée le temps du test (même mtime : scene_index la renvoie telle quelle)
+                p = {k: v for k, v in p.items() if k not in ('bore', 'arbor_r', 'arbor_radius')}
+                saved = P._SCENE['index']
+                P._SCENE['index'] = dict(si, **{p['id']: p})
+                try:
+                    o = P.build_part(p, {}, self.mats)
+                    self.assertAlmostEqual(o['bore'], max(sup) + P.BORE_CLEAR, places=6)
+                    q = dict(p, id=p['id'] + '_copie')                 # pièce hors scène : pas d'index implicite
+                    self.assertAlmostEqual(P.build_part(q, {}, self.mats)['bore'], P.ARBOR_R + P.BORE_CLEAR)
+                finally:
+                    P._SCENE['index'] = saved
                 return
         self.skipTest('aucune roue sur un support épais dans scene.json')
 
